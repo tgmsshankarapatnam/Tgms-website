@@ -640,5 +640,5 @@ on conflict do nothing;
 
 -- Seed Default Admin User
 insert into public.admin_users (email, password_hash, role)
-values ('tgmssomaram.knr@gmail.com', 'admin@123', 'superadmin')
+values ('tgmssomaram.knr@gmail.com', 'Nani@123', 'superadmin')
 on conflict (email) do nothing;
