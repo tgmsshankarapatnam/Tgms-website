@@ -68,7 +68,7 @@ window.AdminModules.message = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="pm-imp-title">Highlight Heading</label>\
-                <input type="text" id="pm-imp-title" value="' + (msg.importantTitle || 'Principal FAC · Dr. Bandari Sampath Kumar').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Principal Important Message" />\
+                <input type="text" id="pm-imp-title" value="' + (msg.importantTitle || 'Principal Desk · Tgmsshankarapatnam').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Principal Important Message" />\
               </div>\
             </div>\
             <div class="form-group-dash">\
@@ -97,7 +97,7 @@ window.AdminModules.message = {
               <div style="flex:1;min-width:260px;">\
                 <div class="form-group-dash">\
                   <label for="pm-img-caption">Photo Caption / Note</label>\
-                  <input type="text" id="pm-img-caption" value="' + (msg.imageCaption || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Dr. Bandari Sampath Kumar addressing parents" />\
+                  <input type="text" id="pm-img-caption" value="' + (msg.imageCaption || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Principal addressing parents and students" />\
                 </div>\
                 <div class="form-group-dash" style="margin-top:12px;">\
                   <label for="pm-img-alt">Accessible Screen Reader Description</label>\

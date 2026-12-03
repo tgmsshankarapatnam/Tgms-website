@@ -271,7 +271,7 @@ window.AdminModules.faculty = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="faculty-name">Full Name *</label>\
-                <input type="text" id="faculty-name" required value="' + (item?.name || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Dr. Bandari Sampath Kumar" />\
+                <input type="text" id="faculty-name" required value="' + (item?.name || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Faculty Member Full Name" />\
               </div>\
               <div class="form-group-dash">\
                 <label for="faculty-designation">Designation *</label>\

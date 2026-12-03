@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /admin
-Sitemap: https://tgmssomaram.in/sitemap.xml
+Sitemap: https://tgmsshankarapatnam.in/sitemap.xml

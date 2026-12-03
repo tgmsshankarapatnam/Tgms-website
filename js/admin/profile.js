@@ -39,11 +39,11 @@ window.AdminModules.profile = {
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-udise">UDISE+ Code</label>\
-            <input type="text" id="prof-udise" value="' + (val.udise || '36131100206').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="text" id="prof-udise" value="' + (val.udise || '36131201320').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-college">College Code</label>\
-            <input type="text" id="prof-college" value="' + (val.collegeCode || '15124').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="text" id="prof-college" value="' + (val.collegeCode || '35021').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
         </div>\
         <div class="form-row">\
@@ -64,11 +64,11 @@ window.AdminModules.profile = {
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-principal">Principal (FAC) Name</label>\
-            <input type="text" id="prof-principal" value="' + (val.principal || 'Dr. Bandari Sampath Kumar').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="text" id="prof-principal" value="' + (val.principal || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="Principal Name" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-qualification">Principal Qualification</label>\
-            <input type="text" id="prof-qualification" value="' + (val.principalQualification || 'Ph.D. in Chemistry, B.Ed.').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="text" id="prof-qualification" value="' + (val.principalQualification || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. M.Sc., B.Ed." />\
           </div>\
         </div>\
         <div class="form-row">\
@@ -86,11 +86,11 @@ window.AdminModules.profile = {
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-email">School Office Email</label>\
-            <input type="email" id="prof-email" value="' + (val.email || 'tgmsshankarapatnam.knr@gmail.com').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="email" id="prof-email" value="' + (val.email || 'tgmsshankarapatnam@gmail.com').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-phone">Contact Phone</label>\
-            <input type="text" id="prof-phone" value="' + (val.phone || '08727-285222').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="text" id="prof-phone" value="' + (val.phone || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="School office phone" />\
           </div>\
         </div>\
         <div class="form-row">\

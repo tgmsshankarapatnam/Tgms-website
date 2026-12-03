@@ -1,59 +1,16 @@
 {
   "principal": {
-    "name": "Dr. Bandari Sampath Kumar",
-    "qualification": "Ph.D. in Chemistry, B.Ed.",
+    "name": "Principal (FAC)",
+    "qualification": "",
     "email": "tgmsshankarapatnam@gmail.com",
-    "phone": "08727-285222"
+    "phone": ""
   },
   "address": "Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490",
-  "faculty": [
-    [
-      "Dr. Bandari Sampath Kumar",
-      "Principal FAC / Chemistry",
-      "Ph.D. in Chemistry, B.Ed."
-    ],
-    [
-      "B. Kumar",
-      "Vice Principal / Botany",
-      "M.Sc., B.Ed."
-    ],
-    [
-      "Bandi Saidulu",
-      "PGT Botany / Botany",
-      "M.Sc., B.Ed., SET"
-    ],
-    [
-      "Kondeti Saidulu",
-      "PGT English / English",
-      "M.A., B.Ed."
-    ]
-  ],
+  "faculty": [],
   "guest": [],
   "vocational": [],
   "support": [],
-  "gallery": [
-    {
-      "src": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/gallery/1796306369731-chatgpt-image-sep-5--2026--06_57_08-pm.png",
-      "title": "waefwe",
-      "te": "waefwe",
-      "category": "Events",
-      "gallery_type": "school"
-    },
-    {
-      "src": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/gallery/1796306359838-chatgpt-image-sep-5--2026--06_57_08-pm.png",
-      "title": "waefwe",
-      "te": "waefwe",
-      "category": "Campus Gallery",
-      "gallery_type": "campus"
-    },
-    {
-      "src": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/gallery/1796306348922-whatsapp-image-2026-11-27-at-4.13.35-pm.jpeg",
-      "title": "rtgre",
-      "te": "rtgre",
-      "category": "School Photo Gallery",
-      "gallery_type": "school"
-    }
-  ],
+  "gallery": [],
   "mapUrl": "https://www.google.com/maps/search/?api=1&query=Telangana+Model+School+Shankarapatnam+Karimnagar+Telangana",
   "coordinates": {
     "lat": 18.3016,
@@ -105,9 +62,9 @@
   "innovation": [],
   "govtOrders": [],
   "homeBannerLinks": [],
-  "calendarFeedUrl": "https://calendar.google.com/calendar/ical/9b6bd89b931449c6dab271ec3d5ec995dbb2a8235139220258a8161a39805386%40group.calendar.google.com/public/basic.ics",
-  "udiseCode": "36131100206",
-  "collegeCode": "15124",
+  "calendarFeedUrl": "",
+  "udiseCode": "36131201320",
+  "collegeCode": "35021",
   "showAdmissionSeats": true,
   "seatsConfig": {
     "college": [
@@ -168,57 +125,9 @@
       "date": "2026-12-01"
     }
   ],
-  "facultyList": [
-    {
-      "id": "9a47356c-ef35-4df0-b472-d12bdc574277",
-      "name": "Dr. Bandari Sampath Kumar",
-      "category": "teaching",
-      "designation": "Principal FAC",
-      "subject": "Chemistry",
-      "qualification": "Ph.D. in Chemistry, B.Ed.",
-      "photo_url": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656715779-1.dr-b-sampath-kumar.jpeg",
-      "order_index": 0,
-      "is_active": true
-    },
-    {
-      "id": "60b5d262-af6e-4961-b65b-5b2d40d146d7",
-      "name": "B. Kumar",
-      "category": "teaching",
-      "designation": "Vice Principal",
-      "subject": "Botany",
-      "qualification": "M.Sc., B.Ed.",
-      "photo_url": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656968120-7.-ch-mahender.jpeg",
-      "order_index": 1,
-      "is_active": true
-    },
-    {
-      "id": "0d58d520-8f19-457e-94dd-09b7ccfa9598",
-      "name": "Bandi Saidulu",
-      "category": "teaching",
-      "designation": "PGT Botany",
-      "subject": "Botany",
-      "qualification": "M.Sc., B.Ed., SET",
-      "photo_url": null,
-      "order_index": 4,
-      "is_active": true
-    },
-    {
-      "id": "a8140954-2c86-4f05-9563-196001e2dcd1",
-      "name": "Kondeti Saidulu",
-      "category": "teaching",
-      "designation": "PGT English",
-      "subject": "English",
-      "qualification": "M.A., B.Ed.",
-      "photo_url": null,
-      "order_index": 12,
-      "is_active": true
-    }
-  ],
-  "staffPhotos": {
-    "Dr. Bandari Sampath Kumar": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656715779-1.dr-b-sampath-kumar.jpeg",
-    "B. Kumar": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656968120-7.-ch-mahender.jpeg"
-  },
-  "principalPhoto": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/faculty/1796306237625-1.png",
+  "facultyList": [],
+  "staffPhotos": {},
+  "principalPhoto": "",
   "strength": {
     "year": "2026–27",
     "groups": [
@@ -227,28 +136,28 @@
         "rows": [
           [
             "VI",
-            48,
-            33
+            0,
+            0
           ],
           [
             "VII",
-            55,
-            21
+            0,
+            0
           ],
           [
             "VIII",
-            63,
-            34
+            0,
+            0
           ],
           [
             "IX",
-            51,
-            46
+            0,
+            0
           ],
           [
             "X",
-            55,
-            39
+            0,
+            0
           ]
         ]
       },
@@ -257,23 +166,23 @@
         "rows": [
           [
             "MPC",
-            18,
-            28
+            0,
+            0
           ],
           [
             "BiPC",
-            4,
-            37
+            0,
+            0
           ],
           [
             "CEC",
-            15,
-            16
+            0,
+            0
           ],
           [
             "ACE",
-            7,
-            10
+            0,
+            0
           ]
         ]
       },
@@ -282,18 +191,18 @@
         "rows": [
           [
             "MPC",
-            16,
-            33
+            0,
+            0
           ],
           [
             "BiPC",
             0,
-            39
+            0
           ],
           [
             "CEC",
-            15,
-            11
+            0,
+            0
           ]
         ]
       }
@@ -301,27 +210,27 @@
     "sections": [
       [
         "IX A",
-        49
+        0
       ],
       [
         "IX B",
-        50
+        0
       ],
       [
         "X A",
-        46
+        0
       ],
       [
         "X B",
-        48
+        0
       ],
       [
         "I CEC",
-        31
+        0
       ],
       [
         "II CEC",
-        25
+        0
       ]
     ]
   },
@@ -330,11 +239,11 @@
     "teluguTitle": "ప్రిన్సిపాల్ సందేశం",
     "text": "Welcome to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam). Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.",
     "teluguText": "శంకరపట్నం తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాలకు స్వాగతం. నాణ్యమైన ఆంగ్ల మాధ్యమ విద్య, నైతిక విలువలు, శాస్త్రీయ దృక్పథాన్ని పెంపొందించడమే మా లక్ష్యం. అత్యాధునిక ప్రయోగశాలలు, డిజిటల్ తరగతులు మరియు రాష్ట్ర ప్రభుత్వ 100% ఉచిత విద్యా సదుపాయాలతో విద్యార్థులను భావి భారత పౌరులుగా తీర్చిదిద్దుతున్నాము.",
-    "importantTitle": "Principal FAC · Dr. Bandari Sampath Kumar",
+    "importantTitle": "Principal Desk · Tgmsshankarapatnam",
     "importantText": "100% Free Education & admissions active for Classes VI–XII.",
     "image": "",
     "imageAlt": "Parent–teacher orientation meeting at Tgmsshankarapatnam",
-    "imageCaption": "Principal FAC addressing parents and students on academic goals and campus facilities.",
+    "imageCaption": "Principal addressing parents and students on academic goals and campus facilities.",
     "links": [
       {
         "label": "TG Model Schools Official Portal",
@@ -342,7 +251,7 @@
       }
     ]
   },
-  "campusPhotoUrl": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/campus/1796306239715-avengers-doomsday-3840x2160-17768.jpg",
+  "campusPhotoUrl": "",
   "results": {
     "title": "Board Examination Results & Academic Milestones",
     "subtitle": "Consistent pass percentages and competitive readiness across SSC and Intermediate examinations.",

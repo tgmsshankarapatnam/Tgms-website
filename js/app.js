@@ -6,24 +6,23 @@
 
 (function () {
   const PROFILE_KEY = 'tgms_profile_tgmsshankarapatnam';
-  const LEGACY_PROFILE_KEY = 'tgms_profile_tgms-somaram';
-  const GOOGLE_CALENDAR_ID = '9b6bd89b931449c6dab271ec3d5ec995dbb2a8235139220258a8161a39805386@group.calendar.google.com';
-  const GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/embed?src=' + encodeURIComponent(GOOGLE_CALENDAR_ID) + '&ctz=Asia%2FKolkata';
+  const GOOGLE_CALENDAR_ID = '';
+  const GOOGLE_CALENDAR_URL = '';
 
   const DEFAULT_DATA = {
     principal: {
-      name: 'Dr. Bandari Sampath Kumar',
-      email: 'tgmsshankarapatnam.knr@gmail.com',
-      phone: '08727-285222',
+      name: 'Principal (FAC)',
+      email: 'tgmsshankarapatnam@gmail.com',
+      phone: '',
       designation: 'Principal FAC',
-      qualification: 'Ph.D. in Chemistry, B.Ed.'
+      qualification: ''
     },
     address: 'Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490',
-    udiseCode: '36131100206',
-    collegeCode: '15124',
+    udiseCode: '36131201320',
+    collegeCode: '35021',
     coordinates: { lat: 18.3016, lng: 79.3385 },
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Telangana+Model+School+Shankarapatnam+Karimnagar+Telangana',
-    calendarFeedUrl: 'https://calendar.google.com/calendar/ical/9b6bd89b931449c6dab271ec3d5ec995dbb2a8235139220258a8161a39805386%40group.calendar.google.com/public/basic.ics',
+    calendarFeedUrl: '',
     showAdmissionSeats: true,
     seatsConfig: {
       college: [['MPC', 40], ['BiPC', 40], ['CEC', 40], ['ACE', 40]],
@@ -52,18 +51,18 @@
     strength: {
       year: '2026–27',
       groups: [
-        { title: 'School · Classes VI–X', rows: [['VI', 48, 33], ['VII', 55, 21], ['VIII', 63, 34], ['IX', 51, 46], ['X', 55, 39]] },
-        { title: 'Junior College · First Year (Intermediate)', rows: [['MPC', 18, 28], ['BiPC', 4, 37], ['CEC', 15, 16], ['ACE', 7, 10]] },
-        { title: 'Junior College · Second Year (Intermediate)', rows: [['MPC', 16, 33], ['BiPC', 0, 39], ['CEC', 15, 11]] }
+        { title: 'School · Classes VI–X', rows: [['VI', 0, 0], ['VII', 0, 0], ['VIII', 0, 0], ['IX', 0, 0], ['X', 0, 0]] },
+        { title: 'Junior College · First Year (Intermediate)', rows: [['MPC', 0, 0], ['BiPC', 0, 0], ['CEC', 0, 0], ['ACE', 0, 0]] },
+        { title: 'Junior College · Second Year (Intermediate)', rows: [['MPC', 0, 0], ['BiPC', 0, 0], ['CEC', 0, 0]] }
       ],
-      sections: [['IX A', 49], ['IX B', 50], ['X A', 46], ['X B', 48], ['I CEC', 31], ['II CEC', 25]]
+      sections: [['IX A', 0], ['IX B', 0], ['X A', 0], ['X B', 0], ['I CEC', 0], ['II CEC', 0]]
     },
     principalPress: {
       title: 'Principal’s Message',
       teluguTitle: 'ప్రిన్సిపాల్ సందేశం',
       text: 'Welcome to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam). Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values.',
       teluguText: '',
-      importantTitle: 'Principal FAC · Dr. Bandari Sampath Kumar',
+      importantTitle: 'Principal Desk · Tgmsshankarapatnam',
       importantText: '100% Free Education & admissions active for Classes VI–XII.',
       image: '',
       imageAlt: 'Orientation at Tgmsshankarapatnam',
@@ -234,8 +233,8 @@
         ? (d.settings?.teluguTitle || t('schoolFull'))
         : (d.settings?.schoolTitle || t('schoolFull'));
     }
-    if (udiseEl) udiseEl.textContent = 'UDISE+ ' + (d.udiseCode || '36131100206');
-    if (collegeEl) collegeEl.textContent = 'Code ' + (d.collegeCode || '15124');
+    if (udiseEl) udiseEl.textContent = 'UDISE+ ' + (d.udiseCode || '36131201320');
+    if (collegeEl) collegeEl.textContent = 'Code ' + (d.collegeCode || '35021');
     if (authEl) authEl.textContent = t('authority');
   }
 
@@ -405,8 +404,8 @@
     const footer = document.getElementById('site-footer');
     if (!footer) return;
     const d = state.data || DEFAULT_DATA;
-    const email = d.principal?.email || 'tgmsshankarapatnam.knr@gmail.com';
-    const phone = d.principal?.phone || '08727-285222';
+    const email = d.principal?.email || 'tgmsshankarapatnam@gmail.com';
+    const phone = d.principal?.phone || '';
     const mapHref = safeUrl(d.mapUrl, false) || 'https://www.google.com/maps/search/?api=1&query=Telangana+Model+School+Shankarapatnam';
 
     footer.innerHTML = `
@@ -435,8 +434,8 @@
           <div class="footer-col">
             <h3>${esc(t('reachUs'))}</h3>
             <a href="mailto:${esc(email)}">${esc(email)}</a>
-            <a href="tel:+91${esc(phone.replace(/[^0-9]/g, ''))}">${esc(phone)}</a>
-            <p style="margin:12px 0 0;font-size:0.78rem;opacity:0.75;">UDISE+ ${esc(d.udiseCode || '36131100206')} · College ${esc(d.collegeCode || '15124')}</p>
+            ${phone ? `<a href="tel:+91${esc(phone.replace(/[^0-9]/g, ''))}">${esc(phone)}</a>` : ''}
+            <p style="margin:12px 0 0;font-size:0.78rem;opacity:0.75;">UDISE+ ${esc(d.udiseCode || '36131201320')} · College ${esc(d.collegeCode || '35021')}</p>
           </div>
         </div>
         <div class="footer-bottom">
@@ -640,7 +639,7 @@
             <small>${esc(princ.designation || 'Principal FAC')}</small>
             <strong>${esc(window.getLocalizedFacultyName(princ.name, state.lang))}</strong>
             <span>${esc(princ.qualification || '')}</span>
-            <a href="tel:+91${esc(String(princ.phone || '').replace(/[^0-9]/g, ''))}" style="font-size:0.82rem;margin-top:4px;">${icon('phone')} ${esc(princ.phone || '08727-285222')}</a>
+            ${princ.phone ? `<a href="tel:+91${esc(String(princ.phone).replace(/[^0-9]/g, ''))}" style="font-size:0.82rem;margin-top:4px;">${icon('phone')} ${esc(princ.phone)}</a>` : ''}
           </div>
         </div>
         <div>
@@ -1098,7 +1097,7 @@
 
   function renderStrength(main) {
     const s = state.data?.strength || DEFAULT_DATA.strength;
-    const shell = createPageShell('Student Strength', 'School Strength & Enrolment Statistics', `Academic Year ${s.year || "2026–27"} · UDISE+ ${state.data.udiseCode || "36131100206"}`);
+    const shell = createPageShell('Student Strength', 'School Strength & Enrolment Statistics', `Academic Year ${s.year || "2026–27"} · UDISE+ ${state.data.udiseCode || "36131201320"}`);
 
     let boys = 0, girls = 0;
     (s.groups || []).forEach(g => (g.rows || []).forEach(r => { boys += Number(r[1]) || 0; girls += Number(r[2]) || 0; }));
@@ -1201,14 +1200,16 @@
   function renderCalendar(main) {
     const shell = createPageShell('Calendar', 'Academic Calendar 2026–27', 'Shared Telangana Model Schools annual schedule and examination dates.');
     const actions = el('div', 'cta-row');
-    actions.append(
-      link('Open Google Calendar', GOOGLE_CALENDAR_URL, 'btn btn-primary'),
-      link('Subscribe', 'https://calendar.google.com/calendar/u/0/r?cid=' + encodeURIComponent(GOOGLE_CALENDAR_ID), 'btn btn-secondary')
-    );
+    if (GOOGLE_CALENDAR_URL) {
+      actions.append(
+        link('Open Google Calendar', GOOGLE_CALENDAR_URL, 'btn btn-primary'),
+        link('Subscribe', 'https://calendar.google.com/calendar/u/0/r?cid=' + encodeURIComponent(GOOGLE_CALENDAR_ID), 'btn btn-secondary')
+      );
+    }
     // Only offer an ICS download when a feed URL has actually been configured.
     const icsUrl = safeUrl(state.data.calendarFeedUrl, true);
     if (icsUrl) actions.append(link('Download ICS', icsUrl, 'btn btn-secondary'));
-    shell.append(actions);
+    if (actions.children.length) shell.append(actions);
 
     const toolbar = el('div', 'filter-toolbar');
     const month = el('select', 'search-field');
@@ -1277,7 +1278,7 @@
       ] : [
         ['Academic Calendar 2026–27', '#calendar', 'Full year event list'],
         ['Class-wise Textbooks', '#books', 'State textbook catalog'],
-        ['Google Calendar Embed', GOOGLE_CALENDAR_URL, 'Interactive online calendar'],
+        ...(GOOGLE_CALENDAR_URL ? [['Google Calendar Embed', GOOGLE_CALENDAR_URL, 'Interactive online calendar']] : []),
         ...(state.data.downloads || []).filter(x => safeUrl(x.url, true)).map(x => [x.title, x.url, x.ref || 'School document'])
       ];
 
@@ -1651,7 +1652,7 @@
             <p style="color:var(--ink-muted);margin:0 0 14px;">${esc(d.address || t('location'))}</p>
             <div class="divide-list">
               <div class="divide-list-item"><span>Principal</span><strong>${esc(princ.name)} (${esc(princ.designation || 'Principal FAC')})</strong></div>
-              <div class="divide-list-item"><span>Phone</span><a href="tel:+91${esc(String(princ.phone || '').replace(/[^0-9]/g, ''))}">${esc(princ.phone)}</a></div>
+              ${princ.phone ? `<div class="divide-list-item"><span>Phone</span><a href="tel:+91${esc(String(princ.phone).replace(/[^0-9]/g, ''))}">${esc(princ.phone)}</a></div>` : ''}
               <div class="divide-list-item"><span>Email</span><a href="mailto:${esc(princ.email)}">${esc(princ.email)}</a></div>
             </div>
             <div class="cta-row" style="margin-top:18px;margin-bottom:0;">

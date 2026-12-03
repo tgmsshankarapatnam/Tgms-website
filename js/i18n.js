@@ -137,14 +137,7 @@
     }
   };
 
-  const FACULTY_NAMES = {
-    'dr.bandari sampath kumar': { te: 'డా. బండారి సంపత్ కుమార్', hi: 'डॉ. बंडारी संपत कुमार' },
-    'dr. bandari sampath kumar': { te: 'డా. బండారి సంపత్ కుమార్', hi: 'डॉ. बंडारी संपत कुमार' },
-    'b.kumar': { te: 'బి. కుమార్', hi: 'बी. कुमार' },
-    'b. kumar': { te: 'బి. కుమార్', hi: 'बी. कुमार' },
-    'bandi saidulu': { te: 'బండి సైదులు', hi: 'बंडी सैदुलु' },
-    'kondeti saidulu': { te: 'కొండేటి సైదులు', hi: 'कोंडेटी सैदुलु' }
-  };
+  const FACULTY_NAMES = {};
 
   const SUBJECTS = {
     chemistry: { te: 'రసాయన శాస్త్రం', hi: 'रसायन विज्ञान' },

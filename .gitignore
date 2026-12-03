@@ -22,3 +22,6 @@ __pycache__/
 *.pyc
 *.pdf
 scratch/
+images/uploads/
+graphify-out/
+*.log

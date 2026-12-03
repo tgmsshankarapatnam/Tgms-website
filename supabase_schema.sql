@@ -42,8 +42,8 @@ create table if not exists public.school_profiles (
     id text primary key,
     profile_key text unique not null,
     school_name text not null default 'Telangana Model School & Junior College, Shankarapatnam',
-    udise_code text not null default '36131100206',
-    college_code text not null default '15124',
+    udise_code text not null default '36131201320',
+    college_code text not null default '35021',
     mandal text not null default 'Shankarapatnam',
     district text not null default 'Karimnagar',
     values jsonb not null default '{}'::jsonb,
@@ -54,8 +54,8 @@ create table if not exists public.school_profiles (
 
 -- Backward-compatible column additions if upgrading an existing project
 alter table public.school_profiles add column if not exists school_name text not null default 'Telangana Model School & Junior College, Shankarapatnam';
-alter table public.school_profiles add column if not exists udise_code text not null default '36131100206';
-alter table public.school_profiles add column if not exists college_code text not null default '15124';
+alter table public.school_profiles add column if not exists udise_code text not null default '36131201320';
+alter table public.school_profiles add column if not exists college_code text not null default '35021';
 alter table public.school_profiles add column if not exists mandal text not null default 'Shankarapatnam';
 alter table public.school_profiles add column if not exists district text not null default 'Karimnagar';
 
@@ -416,38 +416,38 @@ select
     'ప్రిన్సిపాల్ సందేశం',
     'Welcome to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam). Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.',
     'శంకరపట్నం తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాలకు స్వాగతం. నాణ్యమైన ఆంగ్ల మాధ్యమ విద్య, నైతిక విలువలు, శాస్త్రీయ దృక్పథాన్ని పెంపొందించడమే మా లక్ష్యం. అత్యాధునిక ప్రయోగశాలలు, డిజిటల్ తరగతులు మరియు రాష్ట్ర ప్రభుత్వ 100% ఉచిత విద్యా సదుపాయాలతో విద్యార్థులను భావి భారత పౌరులుగా తీర్చిదిద్దుతున్నాము.',
-    'Principal FAC · Dr. Bandari Sampath Kumar',
+    'Principal Desk · Tgmsshankarapatnam',
     'Admissions for Classes VI to XII are conducted through the state CGG entrance portal. Textbooks, uniforms, and mid-day meals are 100% free.',
-    'images/parents-meeting.jpg',
-    'Principal FAC addressing parents and students at Tgmsshankarapatnam.'
+    '',
+    'Principal addressing parents and students at Tgmsshankarapatnam.'
 where not exists (select 1 from public.principal_messages);
 
 insert into public.student_strength (academic_year, group_type, class_name, boys, girls, order_index) values
-    ('2026–27', 'high_school', 'VI', 48, 33, 1),
-    ('2026–27', 'high_school', 'VII', 55, 21, 2),
-    ('2026–27', 'high_school', 'VIII', 63, 34, 3),
-    ('2026–27', 'high_school', 'IX', 51, 46, 4),
-    ('2026–27', 'high_school', 'X', 55, 39, 5),
-    ('2026–27', 'intermediate_1', 'MPC', 18, 28, 6),
-    ('2026–27', 'intermediate_1', 'BiPC', 4, 37, 7),
-    ('2026–27', 'intermediate_1', 'CEC', 15, 16, 8),
-    ('2026–27', 'intermediate_1', 'ACE', 7, 10, 9),
-    ('2026–27', 'intermediate_2', 'MPC', 16, 33, 10),
-    ('2026–27', 'intermediate_2', 'BiPC', 0, 39, 11),
-    ('2026–27', 'intermediate_2', 'CEC', 15, 11, 12)
+    ('2026–27', 'high_school', 'VI', 0, 0, 1),
+    ('2026–27', 'high_school', 'VII', 0, 0, 2),
+    ('2026–27', 'high_school', 'VIII', 0, 0, 3),
+    ('2026–27', 'high_school', 'IX', 0, 0, 4),
+    ('2026–27', 'high_school', 'X', 0, 0, 5),
+    ('2026–27', 'intermediate_1', 'MPC', 0, 0, 6),
+    ('2026–27', 'intermediate_1', 'BiPC', 0, 0, 7),
+    ('2026–27', 'intermediate_1', 'CEC', 0, 0, 8),
+    ('2026–27', 'intermediate_1', 'ACE', 0, 0, 9),
+    ('2026–27', 'intermediate_2', 'MPC', 0, 0, 10),
+    ('2026–27', 'intermediate_2', 'BiPC', 0, 0, 11),
+    ('2026–27', 'intermediate_2', 'CEC', 0, 0, 12)
 on conflict (academic_year, group_type, class_name) do nothing;
 
 insert into public.section_strength (academic_year, section_name, total_students, order_index) values
-    ('2026–27', 'IX A', 49, 1),
-    ('2026–27', 'IX B', 50, 2),
-    ('2026–27', 'X A', 46, 3),
-    ('2026–27', 'X B', 48, 4),
-    ('2026–27', 'I CEC', 31, 5),
-    ('2026–27', 'II CEC', 25, 6)
+    ('2026–27', 'IX A', 0, 1),
+    ('2026–27', 'IX B', 0, 2),
+    ('2026–27', 'X A', 0, 3),
+    ('2026–27', 'X B', 0, 4),
+    ('2026–27', 'I CEC', 0, 5),
+    ('2026–27', 'II CEC', 0, 6)
 on conflict (academic_year, section_name) do nothing;
 
 insert into public.admin_users (email, password_hash, role)
-values ('tgmsshankarapatnam.knr@gmail.com', 'Nani@123', 'superadmin')
+values ('tgmsshankarapatnam@gmail.com', 'ChangeMe@2026', 'superadmin')
 on conflict (email) do nothing;
 
 insert into public.school_profiles (id, profile_key, school_name, udise_code, college_code, mandal, district, values, revision)
@@ -455,11 +455,11 @@ values (
     'tgms_profile_tgmsshankarapatnam',
     'tgms_profile_tgmsshankarapatnam',
     'Telangana Model School & Junior College, Shankarapatnam',
-    '36131100206',
-    '15124',
+    '36131201320',
+    '35021',
     'Shankarapatnam',
     'Karimnagar',
-    '{"name":"Tgmsshankarapatnam · Telangana Model School & Junior College","udiseCode":"36131100206","collegeCode":"15124","address":"Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490","showAdmissionSeats":true}'::jsonb,
+    '{"name":"Tgmsshankarapatnam · Telangana Model School & Junior College","udiseCode":"36131201320","collegeCode":"35021","address":"Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490","showAdmissionSeats":true}'::jsonb,
     1
 )
 on conflict (profile_key) do nothing;
