@@ -103,11 +103,29 @@
     return typeof window.tgmsIcon === 'function' ? window.tgmsIcon(name) : '';
   }
 
+  // Escape a value before placing it inside an HTML template string.
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
     if (text !== undefined && text !== null) node.textContent = text;
     return node;
+  }
+
+  // crypto.randomUUID only exists in secure contexts (HTTPS / localhost).
+  function newRequestId() {
+    if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const rnd = window.crypto && crypto.getRandomValues ? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('') : Math.random().toString(16).slice(2) + Date.now().toString(16);
+    return 'req-' + rnd;
+  }
+
+  // Parse a fetch response that may not be JSON (e.g. a 413 or 502 page from the host).
+  async function readJson(res) {
+    const text = await res.text();
+    try { return text ? JSON.parse(text) : {}; } catch { return { error: res.ok ? 'Unexpected server response.' : 'Request failed (' + res.status + '). Please try again.' }; }
   }
 
   function safeUrl(value, allowRelative = false) {
@@ -292,7 +310,7 @@
         const btn = el('button', 'nav-trigger');
         btn.type = 'button';
         btn.setAttribute('aria-expanded', 'false');
-        btn.innerHTML = `<span>${g.label}</span>${icon('chevronDown')}`;
+        btn.innerHTML = `<span>${esc(g.label)}</span>${icon('chevronDown')}`;
         const isGroupActive = g.items.some(([, id]) => id === current);
         if (isGroupActive) btn.classList.add('active');
 
@@ -323,7 +341,7 @@
       });
 
       const cta = link(t('applyNow'), '#admissions', 'nav-cta');
-      cta.innerHTML = `<span>${t('applyNow')}</span>${icon('arrowUpRight')}`;
+      cta.innerHTML = `<span>${esc(t('applyNow'))}</span>${icon('arrowUpRight')}`;
       nav.append(cta);
     }
 
@@ -395,35 +413,35 @@
       <div class="container">
         <div class="footer-grid">
           <div class="footer-col">
-            <h3>${t('schoolOffice')}</h3>
-            <p style="margin:0 0 8px;font-weight:600;color:#fff;">${d.settings?.schoolTitle || t('schoolFull')}</p>
-            <p style="margin:0 0 8px;font-size:0.86rem;">${t('authority')}</p>
-            <a href="${mapHref}" target="_blank" rel="noopener noreferrer">${icon('mapPin')} ${d.address || t('location')}</a>
+            <h3>${esc(t('schoolOffice'))}</h3>
+            <p style="margin:0 0 8px;font-weight:600;color:#fff;">${esc(d.settings?.schoolTitle || t('schoolFull'))}</p>
+            <p style="margin:0 0 8px;font-size:0.86rem;">${esc(t('authority'))}</p>
+            <a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">${icon('mapPin')} ${esc(d.address || t('location'))}</a>
           </div>
           <div class="footer-col">
-            <h3>${t('quickLinks')}</h3>
-            <a href="#home">${t('navHome')}</a>
-            <a href="#academics">${t('navAcademics')}</a>
+            <h3>${esc(t('quickLinks'))}</h3>
+            <a href="#home">${esc(t('navHome'))}</a>
+            <a href="#academics">${esc(t('navAcademics'))}</a>
             <a href="#faculty">Faculty Directory</a>
             <a href="#notices">Notice Board</a>
-            <a href="#admissions">${t('navAdmissions')}</a>
-            <a href="#contact">${t('contactUs')}</a>
+            <a href="#admissions">${esc(t('navAdmissions'))}</a>
+            <a href="#contact">${esc(t('contactUs'))}</a>
             <a href="/admin">Admin Portal</a>
           </div>
           <div class="footer-col">
-            <h3>${t('policies')}</h3>
+            <h3>${esc(t('policies'))}</h3>
             <div id="footer-policy-buttons"></div>
           </div>
           <div class="footer-col">
-            <h3>${t('reachUs')}</h3>
-            <a href="mailto:${email}">${email}</a>
-            <a href="tel:+91${phone.replace(/[^0-9]/g, '')}">${phone}</a>
-            <p style="margin:12px 0 0;font-size:0.78rem;opacity:0.75;">UDISE+ ${d.udiseCode || '36131100206'} · College ${d.collegeCode || '15124'}</p>
+            <h3>${esc(t('reachUs'))}</h3>
+            <a href="mailto:${esc(email)}">${esc(email)}</a>
+            <a href="tel:+91${esc(phone.replace(/[^0-9]/g, ''))}">${esc(phone)}</a>
+            <p style="margin:12px 0 0;font-size:0.78rem;opacity:0.75;">UDISE+ ${esc(d.udiseCode || '36131100206')} · College ${esc(d.collegeCode || '15124')}</p>
           </div>
         </div>
         <div class="footer-bottom">
           <div>
-            <span>&copy; ${new Date().getFullYear()} Tgmsshankarapatnam · Telangana Model School &amp; Junior College, Shankarapatnam</span>
+            <span>&copy; ${esc(new Date().getFullYear())} Tgmsshankarapatnam · Telangana Model School &amp; Junior College, Shankarapatnam</span>
           </div>
           <div class="developer-credit">
             <span style="font-size:0.74rem;display:block;">Designed &amp; developed by</span>
@@ -455,10 +473,10 @@
     dialog.innerHTML = `
       <div class="policy-dialog-body">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h2 style="margin:0;color:var(--primary-deep);font-family:var(--font-display);">${policy.title}</h2>
-          <button type="button" class="btn btn-secondary" id="close-pol-btn" style="padding:6px 14px;">${t('close')}</button>
+          <h2 style="margin:0;color:var(--primary-deep);font-family:var(--font-display);">${esc(policy.title)}</h2>
+          <button type="button" class="btn btn-secondary" id="close-pol-btn" style="padding:6px 14px;">${esc(t('close'))}</button>
         </div>
-        ${policy.paragraphs.map(p => `<p style="color:var(--ink-muted);margin:0 0 12px;">${p}</p>`).join('')}
+        ${policy.paragraphs.map(p => `<p style="color:var(--ink-muted);margin:0 0 12px;">${esc(p)}</p>`).join('')}
       </div>
     `;
     dialog.querySelector('#close-pol-btn').onclick = () => dialog.close();
@@ -485,18 +503,18 @@
         <div class="lightbox-shell">
           <div class="lightbox-header">
             <div style="display:flex;gap:10px;align-items:center;">
-              <span class="utility-code-pill" style="background:var(--bg);color:var(--primary-deep);border-color:var(--border);">${p.category || 'Gallery'}</span>
-              <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-muted);">${idx + 1} / ${photos.length}</span>
+              <span class="utility-code-pill" style="background:var(--bg);color:var(--primary-deep);border-color:var(--border);">${esc(p.category || 'Gallery')}</span>
+              <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-muted);">${esc(idx + 1)} / ${esc(photos.length)}</span>
             </div>
             <button type="button" class="btn btn-secondary" id="lb-close" style="padding:6px 12px;">${icon('close')}</button>
           </div>
           <div class="lightbox-stage">
-            <img src="${p.src}" alt="${p.title || 'School photo'}">
+            <img src="${esc(p.src)}" alt="${esc(p.title || 'School photo')}">
             ${photos.length > 1 ? `<button type="button" class="lightbox-nav prev" aria-label="Previous">${icon('chevronLeft')}</button><button type="button" class="lightbox-nav next" aria-label="Next">${icon('chevronRight')}</button>` : ''}
           </div>
           <div class="lightbox-footer">
-            <h3 style="margin:0;color:var(--primary-deep);">${p.title || 'Tgmsshankarapatnam'}</h3>
-            ${p.te && p.te !== p.title ? `<p style="margin:4px 0 0;color:var(--ink-muted);font-size:0.88rem;">${p.te}</p>` : ''}
+            <h3 style="margin:0;color:var(--primary-deep);">${esc(p.title || 'Tgmsshankarapatnam')}</h3>
+            ${p.te && p.te !== p.title ? `<p style="margin:4px 0 0;color:var(--ink-muted);font-size:0.88rem;">${esc(p.te)}</p>` : ''}
           </div>
         </div>
       `;
@@ -523,7 +541,7 @@
     const btn = el('button', 'photo-open');
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Open ' + (photo.title || 'photograph'));
-    btn.innerHTML = `<img src="${photo.src}" alt="${photo.title || 'Campus photograph'}" loading="lazy"><span class="photo-hover-badge">${icon('zoomIn')} View</span>`;
+    btn.innerHTML = `<img src="${esc(photo.src)}" alt="${esc(photo.title || 'Campus photograph')}" loading="lazy"><span class="photo-hover-badge">${icon('zoomIn')} View</span>`;
     btn.addEventListener('click', () => openLightbox(photo, allPhotos));
     const body = el('div', 'photo-card-body');
     body.append(
@@ -547,14 +565,14 @@
     const hero = el('section', 'hero-split');
     const left = el('div');
     left.innerHTML = `
-      <span class="eyebrow-pill"><span class="eyebrow-dot"></span><span>${t('heroEyebrow')}</span></span>
-      <h1 class="hero-title">${d.settings?.welcomeTitle || t('schoolShort')}</h1>
-      <p class="hero-subtitle-school">${state.lang === 'te' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull'))}</p>
-      <p class="hero-lead">${state.lang === 'en' && d.settings?.welcomeDescription ? d.settings.welcomeDescription : t('heroLead')}</p>
+      <span class="eyebrow-pill"><span class="eyebrow-dot"></span><span>${esc(t('heroEyebrow'))}</span></span>
+      <h1 class="hero-title">${esc(d.settings?.welcomeTitle || t('schoolShort'))}</h1>
+      <p class="hero-subtitle-school">${esc(state.lang === 'te' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull')))}</p>
+      <p class="hero-lead">${esc(state.lang === 'en' && d.settings?.welcomeDescription ? d.settings.welcomeDescription : t('heroLead'))}</p>
       <div class="cta-row">
-        <a href="#admissions" class="btn btn-primary"><span>${t('applyNow')}</span>${icon('arrowUpRight')}</a>
-        <a href="#academics" class="btn btn-secondary"><span>${t('exploreAcademics')}</span></a>
-        <a href="#faculty" class="btn btn-ghost"><span>${t('meetFaculty')}</span>${icon('arrowRight')}</a>
+        <a href="#admissions" class="btn btn-primary"><span>${esc(t('applyNow'))}</span>${icon('arrowUpRight')}</a>
+        <a href="#academics" class="btn btn-secondary"><span>${esc(t('exploreAcademics'))}</span></a>
+        <a href="#faculty" class="btn btn-ghost"><span>${esc(t('meetFaculty'))}</span>${icon('arrowRight')}</a>
       </div>
       <div class="hero-metrics-strip">
         <div class="hero-metric"><strong>VI – XII</strong><span>High School &amp; Inter</span></div>
@@ -568,9 +586,9 @@
     const activeSlide = heroSlides[state.sliderIndex % heroSlides.length];
     right.innerHTML = `
       <div class="hero-slider-viewport">
-        <img class="hero-slider-img" id="hero-slide-img" src="${activeSlide.src}" alt="${activeSlide.title || 'Tgmsshankarapatnam campus'}">
+        <img class="hero-slider-img" id="hero-slide-img" src="${esc(activeSlide.src)}" alt="${esc(activeSlide.title || 'Tgmsshankarapatnam campus')}">
         <div class="hero-slider-overlay">
-          <div class="hero-slider-caption" id="hero-slide-cap">${activeSlide.title || 'Tgmsshankarapatnam Campus'}</div>
+          <div class="hero-slider-caption" id="hero-slide-cap">${esc(activeSlide.title || 'Tgmsshankarapatnam Campus')}</div>
           <div class="hero-slider-controls">
             <button type="button" class="slider-arrow" id="hero-prev" aria-label="Previous slide">${icon('chevronLeft')}</button>
             <button type="button" class="slider-arrow" id="hero-next" aria-label="Next slide">${icon('chevronRight')}</button>
@@ -578,8 +596,8 @@
         </div>
       </div>
       <div class="hero-frame-footer">
-        <span>${t('location')}</span>
-        <span class="hero-frame-tag">AY ${d.strength?.year || '2026–27'}</span>
+        <span>${esc(t('location'))}</span>
+        <span class="hero-frame-tag">AY ${esc(d.strength?.year || '2026–27')}</span>
       </div>
     `;
     hero.append(left, right);
@@ -614,21 +632,21 @@
     const pmPanel = el('article', 'surface-panel');
     pmPanel.innerHTML = `
       <span class="section-eyebrow">LEADERSHIP DESK</span>
-      <h2 class="section-title" style="margin-bottom:20px;">${state.lang === 'te' ? (pm.teluguTitle || 'ప్రిన్సిపాల్ సందేశం') : (pm.title || 'Principal’s Message')}</h2>
+      <h2 class="section-title" style="margin-bottom:20px;">${esc(state.lang === 'te' ? (pm.teluguTitle || 'ప్రిన్సిపాల్ సందేశం') : (pm.title || 'Principal’s Message'))}</h2>
       <div class="principal-layout">
         <div class="principal-portrait-box">
-          <img class="principal-portrait-img" src="${princPhoto}" alt="${princ.name}" onerror="this.src='images/default-avatar.svg'">
+          <img class="principal-portrait-img" src="${esc(princPhoto)}" alt="${esc(princ.name)}" onerror="this.src='images/default-avatar.svg'">
           <div class="principal-badge-meta">
-            <small>${princ.designation || 'Principal FAC'}</small>
-            <strong>${window.getLocalizedFacultyName(princ.name, state.lang)}</strong>
-            <span>${princ.qualification || ''}</span>
-            <a href="tel:+91${String(princ.phone || '').replace(/[^0-9]/g, '')}" style="font-size:0.82rem;margin-top:4px;">${icon('phone')} ${princ.phone || '08727-285222'}</a>
+            <small>${esc(princ.designation || 'Principal FAC')}</small>
+            <strong>${esc(window.getLocalizedFacultyName(princ.name, state.lang))}</strong>
+            <span>${esc(princ.qualification || '')}</span>
+            <a href="tel:+91${esc(String(princ.phone || '').replace(/[^0-9]/g, ''))}" style="font-size:0.82rem;margin-top:4px;">${icon('phone')} ${esc(princ.phone || '08727-285222')}</a>
           </div>
         </div>
         <div>
-          <p style="margin-top:0;color:var(--ink-muted);white-space:pre-line;">${state.lang === 'te' ? (pm.teluguText || pm.text || '') : (pm.text || '')}</p>
-          ${pm.importantText ? `<div class="important-callout"><strong>${pm.importantTitle || 'Key Notice'}</strong><span>${pm.importantText}</span></div>` : ''}
-          ${pm.image ? `<figure class="press-thumb-card"><img src="${pm.image}" alt="${pm.imageAlt || 'Press clipping'}"><figcaption>${pm.imageCaption || ''}</figcaption></figure>` : ''}
+          <p style="margin-top:0;color:var(--ink-muted);white-space:pre-line;">${esc(state.lang === 'te' ? (pm.teluguText || pm.text || '') : (pm.text || ''))}</p>
+          ${pm.importantText ? `<div class="important-callout"><strong>${esc(pm.importantTitle || 'Key Notice')}</strong><span>${esc(pm.importantText)}</span></div>` : ''}
+          ${pm.image ? `<figure class="press-thumb-card"><img src="${esc(pm.image)}" alt="${esc(pm.imageAlt || 'Press clipping')}"><figcaption>${esc(pm.imageCaption || '')}</figcaption></figure>` : ''}
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;" id="pp-links-row"></div>
         </div>
       </div>
@@ -652,7 +670,7 @@
         </div>
         <div class="divide-list-item">
           <span>${icon('users')} Total Enrolment</span>
-          <strong style="font-family:var(--font-mono);font-size:0.85rem;">${getTotalStrength()} Students</strong>
+          <strong style="font-family:var(--font-mono);font-size:0.85rem;">${esc(getTotalStrength())} Students</strong>
         </div>
         <div class="divide-list-item">
           <span>${icon('award')} Medium &amp; Board</span>
@@ -663,8 +681,8 @@
       <div class="divide-list">
         ${upcomingEvents.length ? upcomingEvents.map(ev => `
           <div class="divide-list-item">
-            <span style="font-size:0.84rem;color:var(--ink);">${state.lang === 'te' ? (ev.eventTe || ev.event) : ev.event}</span>
-            <span class="event-date-pill">${ev.date}</span>
+            <span style="font-size:0.84rem;color:var(--ink);">${esc(state.lang === 'te' ? (ev.eventTe || ev.event) : ev.event)}</span>
+            <span class="event-date-pill">${esc(ev.date)}</span>
           </div>
         `).join('') : '<p style="font-size:0.85rem;color:var(--ink-muted);">Academic calendar events load from shared schedule.</p>'}
       </div>
@@ -691,13 +709,13 @@
           <div>
             <h3 style="margin:0 0 6px;font-size:0.95rem;color:var(--secondary);">Junior College (Intermediate)</h3>
             <div class="seats-matrix">
-              ${(d.seatsConfig.college || []).map(([name, cnt]) => `<div class="seat-tile"><span>${name}</span><strong>${cnt} Seats</strong></div>`).join('')}
+              ${(d.seatsConfig.college || []).map(([name, cnt]) => `<div class="seat-tile"><span>${esc(name)}</span><strong>${esc(cnt)} Seats</strong></div>`).join('')}
             </div>
           </div>
           <div>
             <h3 style="margin:0 0 6px;font-size:0.95rem;color:var(--secondary);">High School (Classes VI–X)</h3>
             <div class="seats-matrix">
-              ${(d.seatsConfig.school || []).map(([name, cnt]) => `<div class="seat-tile"><span>${name}</span><strong>${cnt} Seats</strong></div>`).join('')}
+              ${(d.seatsConfig.school || []).map(([name, cnt]) => `<div class="seat-tile"><span>${esc(name)}</span><strong>${esc(cnt)} Seats</strong></div>`).join('')}
             </div>
           </div>
         </div>
@@ -722,8 +740,8 @@
         ${[...basePlatforms, ...customLinks.map(c => ({ title: c.title, desc: c.text || '', url: c.links?.[0]?.url || '#portal' }))].map(p => `
           <div class="divide-list-item" style="border-color:rgba(255,255,255,0.14);">
             <div>
-              <strong style="display:block;color:#fff;font-size:0.95rem;">${p.title}</strong>
-              <span style="font-size:0.8rem;color:rgba(255,255,255,0.75);">${p.desc}</span>
+              <strong style="display:block;color:#fff;font-size:0.95rem;">${esc(p.title)}</strong>
+              <span style="font-size:0.8rem;color:rgba(255,255,255,0.75);">${esc(p.desc)}</span>
             </div>
             <a href="${safeUrl(p.url, true) || '#portal'}" ${p.url.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} class="btn btn-accent" style="padding:7px 14px;font-size:0.78rem;flex-shrink:0;">Open</a>
           </div>
@@ -758,7 +776,7 @@
       ytSec.innerHTML = `
         <span class="section-eyebrow">CAMPUS VIDEO</span>
         <h2 class="section-title" style="margin-bottom:16px;">School Documentary &amp; Highlights</h2>
-        <iframe title="Tgmsshankarapatnam video" src="https://www.youtube-nocookie.com/embed/${ytId}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:16px;" allowfullscreen></iframe>
+        <iframe title="Tgmsshankarapatnam video" src="https://www.youtube-nocookie.com/embed/${esc(ytId)}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:16px;" allowfullscreen></iframe>
       `;
       main.append(ytSec);
     }
@@ -803,24 +821,24 @@
     card.style.marginBottom = '28px';
     card.innerHTML = `
       <div class="principal-portrait-box">
-        <img class="principal-portrait-img" src="${princPhoto}" alt="${princ.name}" onerror="this.src='images/default-avatar.svg'">
+        <img class="principal-portrait-img" src="${esc(princPhoto)}" alt="${esc(princ.name)}" onerror="this.src='images/default-avatar.svg'">
         <div class="principal-badge-meta">
-          <small>${princ.designation || 'Principal FAC'}</small>
-          <strong>${window.getLocalizedFacultyName(princ.name, state.lang)}</strong>
-          <span>${princ.qualification || ''}</span>
+          <small>${esc(princ.designation || 'Principal FAC')}</small>
+          <strong>${esc(window.getLocalizedFacultyName(princ.name, state.lang))}</strong>
+          <span>${esc(princ.qualification || '')}</span>
         </div>
       </div>
       <div>
-        <h3 style="margin-top:0;color:var(--primary-deep);">${pm.title || 'Principal’s Message'}</h3>
-        <p style="color:var(--ink-muted);white-space:pre-line;">${pm.text || ''}</p>
+        <h3 style="margin-top:0;color:var(--primary-deep);">${esc(pm.title || 'Principal’s Message')}</h3>
+        <p style="color:var(--ink-muted);white-space:pre-line;">${esc(pm.text || '')}</p>
         <div class="bento-2col" style="margin-top:20px;">
           <div class="seat-tile" style="padding:18px;">
-            <strong style="font-size:1rem;font-family:var(--font-display);">${t('vision')}</strong>
-            <span style="font-weight:400;">${t('visionBody')}</span>
+            <strong style="font-size:1rem;font-family:var(--font-display);">${esc(t('vision'))}</strong>
+            <span style="font-weight:400;">${esc(t('visionBody'))}</span>
           </div>
           <div class="seat-tile" style="padding:18px;">
-            <strong style="font-size:1rem;font-family:var(--font-display);">${t('mission')}</strong>
-            <span style="font-weight:400;">${t('missionBody')}</span>
+            <strong style="font-size:1rem;font-family:var(--font-display);">${esc(t('mission'))}</strong>
+            <span style="font-weight:400;">${esc(t('missionBody'))}</span>
           </div>
         </div>
       </div>
@@ -835,7 +853,7 @@
         facs.forEach(f => {
           const fc = el('article', 'photo-card');
           if (safeUrl(f.photo, true)) {
-            fc.innerHTML = `<div class="photo-open" style="cursor:default;"><img src="${f.photo}" alt="${f.title}" loading="lazy"></div>`;
+            fc.innerHTML = `<div class="photo-open" style="cursor:default;"><img src="${esc(f.photo)}" alt="${esc(f.title)}" loading="lazy"></div>`;
           }
           const body = el('div', 'photo-card-body');
           body.append(el('h3', '', f.title), el('p', '', f.text || ''));
@@ -908,7 +926,7 @@
     shell.innerHTML += `
       ${metrics.length ? `
         <div class="seats-matrix" style="margin-bottom:24px;">
-          ${metrics.map(m => `<div class="seat-tile"><span>${m.label || ''}</span><strong>${m.value || ''}</strong></div>`).join('')}
+          ${metrics.map(m => `<div class="seat-tile"><span>${esc(m.label || '')}</span><strong>${esc(m.value || '')}</strong></div>`).join('')}
         </div>
       ` : ''}
       ${yearRows.length ? `
@@ -916,14 +934,14 @@
           <table class="data-table">
             <thead><tr><th>Academic Year</th><th>Examination</th><th class="td-num">Appeared</th><th class="td-num">Passed</th><th class="td-num">Pass %</th><th class="td-num">Top Score</th></tr></thead>
             <tbody>
-              ${yearRows.map(row => `<tr><td><strong>${row.year || ''}</strong></td><td>${row.exam || ''}</td><td class="td-num">${row.appeared || '—'}</td><td class="td-num">${row.passed || '—'}</td><td class="td-num"><strong>${row.passPct || '—'}</strong></td><td class="td-num">${row.topScore || '—'}</td></tr>`).join('')}
+              ${yearRows.map(row => `<tr><td><strong>${esc(row.year || '')}</strong></td><td>${esc(row.exam || '')}</td><td class="td-num">${esc(row.appeared || '—')}</td><td class="td-num">${esc(row.passed || '—')}</td><td class="td-num"><strong>${esc(row.passPct || '—')}</strong></td><td class="td-num">${esc(row.topScore || '—')}</td></tr>`).join('')}
             </tbody>
           </table>
         </div>
       ` : ''}
       <div class="surface-panel sand-tinted">
-        <h3 style="margin-top:0;color:var(--primary-deep);">${r.methodologyTitle || 'Academic Mentorship Methodology'}</h3>
-        <p style="color:var(--ink-muted);margin-bottom:16px;">${r.methodologyText || ''}</p>
+        <h3 style="margin-top:0;color:var(--primary-deep);">${esc(r.methodologyTitle || 'Academic Mentorship Methodology')}</h3>
+        <p style="color:var(--ink-muted);margin-bottom:16px;">${esc(r.methodologyText || '')}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <a href="#strength" class="btn btn-secondary">View School Strength</a>
           <a href="#faculty" class="btn btn-primary">Meet Teaching Faculty</a>
@@ -1080,7 +1098,7 @@
 
   function renderStrength(main) {
     const s = state.data?.strength || DEFAULT_DATA.strength;
-    const shell = createPageShell('Student Strength', 'School Strength & Enrolment Statistics', `Academic Year ${s.year || '2026–27'} · UDISE+ ${state.data.udiseCode || '36131100206'}`);
+    const shell = createPageShell('Student Strength', 'School Strength & Enrolment Statistics', `Academic Year ${s.year || "2026–27"} · UDISE+ ${state.data.udiseCode || "36131100206"}`);
 
     let boys = 0, girls = 0;
     (s.groups || []).forEach(g => (g.rows || []).forEach(r => { boys += Number(r[1]) || 0; girls += Number(r[2]) || 0; }));
@@ -1089,10 +1107,10 @@
 
     shell.innerHTML += `
       <div class="seats-matrix" style="margin-bottom:24px;">
-        <div class="seat-tile"><span>Total Enrolment</span><strong>${total}</strong></div>
-        <div class="seat-tile"><span>Boys Enrolled</span><strong>${boys} (${boysPct}%)</strong></div>
-        <div class="seat-tile"><span>Girls Enrolled</span><strong>${girls} (${100 - boysPct}%)</strong></div>
-        <div class="seat-tile"><span>Academic Year</span><strong>${s.year || '2026–27'}</strong></div>
+        <div class="seat-tile"><span>Total Enrolment</span><strong>${esc(total)}</strong></div>
+        <div class="seat-tile"><span>Boys Enrolled</span><strong>${esc(boys)} (${esc(boysPct)}%)</strong></div>
+        <div class="seat-tile"><span>Girls Enrolled</span><strong>${esc(girls)} (${esc(100 - boysPct)}%)</strong></div>
+        <div class="seat-tile"><span>Academic Year</span><strong>${esc(s.year || '2026–27')}</strong></div>
       </div>
     `;
 
@@ -1111,10 +1129,10 @@
             ${(group.rows || []).map(r => {
               const b = Number(r[1]) || 0, g = Number(r[2]) || 0, tRow = b + g;
               const pct = gTot ? Math.round((tRow / gTot) * 100) + '%' : '0%';
-              return `<tr><td><strong>${r[0]}</strong></td><td class="td-num">${b}</td><td class="td-num">${g}</td><td class="td-num"><strong>${tRow}</strong></td><td class="td-num">${pct}</td></tr>`;
+              return `<tr><td><strong>${esc(r[0])}</strong></td><td class="td-num">${esc(b)}</td><td class="td-num">${esc(g)}</td><td class="td-num"><strong>${esc(tRow)}</strong></td><td class="td-num">${esc(pct)}</td></tr>`;
             }).join('')}
           </tbody>
-          <tfoot><tr><th>Subtotal</th><th class="td-num">${bSum}</th><th class="td-num">${gSum}</th><th class="td-num">${gTot}</th><th class="td-num">100%</th></tr></tfoot>
+          <tfoot><tr><th>Subtotal</th><th class="td-num">${esc(bSum)}</th><th class="td-num">${esc(gSum)}</th><th class="td-num">${esc(gTot)}</th><th class="td-num">100%</th></tr></tfoot>
         </table>
       `;
       block.append(scroll);
@@ -1129,8 +1147,8 @@
       scroll.innerHTML = `
         <table class="data-table">
           <thead><tr><th>Section</th><th class="td-num">Enrolled Strength</th></tr></thead>
-          <tbody>${s.sections.map(r => `<tr><td><strong>${r[0]}</strong></td><td class="td-num">${r[1]}</td></tr>`).join('')}</tbody>
-          <tfoot><tr><th>Total Statement</th><th class="td-num">${secSum}</th></tr></tfoot>
+          <tbody>${s.sections.map(r => `<tr><td><strong>${esc(r[0])}</strong></td><td class="td-num">${esc(r[1])}</td></tr>`).join('')}</tbody>
+          <tfoot><tr><th>Total Statement</th><th class="td-num">${esc(secSum)}</th></tr></tfoot>
         </table>
       `;
       secBlock.append(scroll);
@@ -1165,11 +1183,11 @@
         card.style.padding = '20px';
         card.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-            <span class="event-date-pill">${n.date || ''}</span>
-            <span class="utility-code-pill" style="background:var(--bg);color:var(--primary);border-color:var(--border);text-transform:uppercase;">${n.category || 'general'}</span>
+            <span class="event-date-pill">${esc(n.date || '')}</span>
+            <span class="utility-code-pill" style="background:var(--bg);color:var(--primary);border-color:var(--border);text-transform:uppercase;">${esc(n.category || 'general')}</span>
           </div>
-          <h3 style="margin:0 0 6px;color:var(--primary-deep);font-size:1.05rem;">${n.title}</h3>
-          <p style="margin:0;color:var(--ink-muted);">${n.detail || ''}</p>
+          <h3 style="margin:0 0 6px;color:var(--primary-deep);font-size:1.05rem;">${esc(n.title)}</h3>
+          <p style="margin:0;color:var(--ink-muted);">${esc(n.detail || '')}</p>
         `;
         list.append(card);
       });
@@ -1185,10 +1203,11 @@
     const actions = el('div', 'cta-row');
     actions.append(
       link('Open Google Calendar', GOOGLE_CALENDAR_URL, 'btn btn-primary'),
-      link('Subscribe', 'https://calendar.google.com/calendar/u/0/r?cid=' + encodeURIComponent(GOOGLE_CALENDAR_ID), 'btn btn-secondary'),
-      link('Download Excel', '/downloads/Academic_Calendar_2026-27_DATEWISE.xlsx', 'btn btn-secondary'),
-      link('Download ICS', state.data.calendarFeedUrl || '#', 'btn btn-secondary')
+      link('Subscribe', 'https://calendar.google.com/calendar/u/0/r?cid=' + encodeURIComponent(GOOGLE_CALENDAR_ID), 'btn btn-secondary')
     );
+    // Only offer an ICS download when a feed URL has actually been configured.
+    const icsUrl = safeUrl(state.data.calendarFeedUrl, true);
+    if (icsUrl) actions.append(link('Download ICS', icsUrl, 'btn btn-secondary'));
     shell.append(actions);
 
     const toolbar = el('div', 'filter-toolbar');
@@ -1223,7 +1242,7 @@
       }
       filtered.forEach(ev => {
         const row = el('div', 'divide-list-item');
-        row.innerHTML = `<span>${state.lang === 'te' ? (ev.eventTe || ev.event) : ev.event}</span><span class="event-date-pill">${ev.date}</span>`;
+        row.innerHTML = `<span>${esc(state.lang === 'te' ? (ev.eventTe || ev.event) : ev.event)}</span><span class="event-date-pill">${esc(ev.date)}</span>`;
         list.append(row);
       });
     }
@@ -1241,6 +1260,9 @@
     const title = isPortal ? 'Student Learning Portal' : isBooks ? 'Textbooks & Exam Archive' : 'School Downloads';
     const sub = isPortal ? 'Official SCERT, NCERT, NEET, JEE, and TG EAPCET learning portals and question banks.' : 'Class-wise digital textbooks, academic schedules, and published school resources.';
     const shell = createPageShell(route, title, sub);
+    // Attach immediately: the async section below checks isConnected after its
+    // fetches, which was always false when the shell was only appended at the end.
+    main.append(shell);
 
     if (isPortal || route === 'downloads') {
       const links = isPortal ? [
@@ -1253,8 +1275,8 @@
         ['NTA Abhyas Practice', 'https://www.nta.ac.in/Abhyas/started', 'Mock practice tests'],
         ['Browse All Class Textbooks', '#books', 'Searchable textbook catalog']
       ] : [
-        ['Academic Calendar 2026–27 (Excel)', '/downloads/Academic_Calendar_2026-27_DATEWISE.xlsx', 'Full year event list'],
-        ['Textbook Reference List (PDF)', '/downloads/textbooks-2025-26-draft.pdf', 'State textbook index'],
+        ['Academic Calendar 2026–27', '#calendar', 'Full year event list'],
+        ['Class-wise Textbooks', '#books', 'State textbook catalog'],
         ['Google Calendar Embed', GOOGLE_CALENDAR_URL, 'Interactive online calendar'],
         ...(state.data.downloads || []).filter(x => safeUrl(x.url, true)).map(x => [x.title, x.url, x.ref || 'School document'])
       ];
@@ -1263,7 +1285,7 @@
       grid.style.marginBottom = '28px';
       links.forEach(([lbl, url, desc]) => {
         const tile = link('', url, 'resource-tile');
-        tile.innerHTML = `<strong>${lbl}</strong><small>${desc}</small>`;
+        tile.innerHTML = `<strong>${esc(lbl)}</strong><small>${esc(desc)}</small>`;
         grid.append(tile);
       });
       shell.append(grid);
@@ -1285,7 +1307,7 @@
 
         const paintBooks = () => {
           const q = search.value.trim().toLowerCase();
-          const rows = (state.books || []).filter(b => (!level.value || b.classLevel === level.value) && b.label.toLowerCase().includes(q));
+          const rows = (state.books || []).filter(b => (!level.value || b.classLevel === level.value) && String(b.label || '').toLowerCase().includes(q));
           bGrid.replaceChildren();
           if (!rows.length) {
             bGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No matching textbooks found.</div>';
@@ -1293,7 +1315,7 @@
           }
           rows.forEach(b => {
             const tile = link('', safeUrl(b.url) || '#books', 'resource-tile');
-            tile.innerHTML = `<strong>Class ${b.classLevel} · ${b.label}</strong><small>Open textbook</small>`;
+            tile.innerHTML = `<strong>Class ${esc(b.classLevel)} · ${esc(b.label)}</strong><small>Open textbook</small>`;
             bGrid.append(tile);
           });
         };
@@ -1322,7 +1344,7 @@
         rGrid.style.marginBottom = '28px';
         (state.learningResources || []).forEach(res => {
           const card = el('article', 'resource-tile');
-          card.innerHTML = `<strong>${res.title}</strong><small>${res.description || ''}</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>`;
+          card.innerHTML = `<strong>${esc(res.title)}</strong><small>${esc(res.description || '')}</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>`;
           const lWrap = card.querySelector('div');
           (res.links || []).forEach(([lbl, url]) => {
             if (safeUrl(url)) lWrap.append(link(lbl, url, 'pill-btn'));
@@ -1335,7 +1357,7 @@
           const yrPapers = (state.neetPapers || []).filter(p => p.year === yr);
           if (!yrPapers.length) continue;
           const card = el('article', 'resource-tile');
-          card.innerHTML = `<strong>${yr} NEET / AIPMT</strong><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>`;
+          card.innerHTML = `<strong>${esc(yr)} NEET / AIPMT</strong><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>`;
           const lw = card.querySelector('div');
           yrPapers.forEach(p => lw.append(link(`${p.label} · ${p.source}`, p.url, 'pill-btn')));
           nGrid.append(card);
@@ -1345,8 +1367,6 @@
         extraWrap.innerHTML = '<div class="empty-state">Additional learning resources could not be loaded right now.</div>';
       }
     }
-
-    main.append(shell);
   }
 
   function renderSectionCollection(main, route) {
@@ -1362,7 +1382,7 @@
           <table class="data-table">
             <thead><tr><th>Order Title</th><th>Reference No.</th><th>Date</th><th>Document</th></tr></thead>
             <tbody>
-              ${rows.map(r => `<tr><td><strong>${r.title}</strong></td><td>${r.ref || '—'}</td><td>${r.date || '—'}</td><td>${safeUrl(r.url) ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener noreferrer" class="pill-btn">Open</a>` : '—'}</td></tr>`).join('')}
+              ${rows.map(r => `<tr><td><strong>${esc(r.title)}</strong></td><td>${esc(r.ref || '—')}</td><td>${esc(r.date || '—')}</td><td>${safeUrl(r.url) ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener noreferrer" class="pill-btn">Open</a>` : '—'}</td></tr>`).join('')}
             </tbody>
           </table>
         `;
@@ -1391,7 +1411,7 @@
     items.forEach(item => {
       const card = el('article', 'photo-card');
       if (safeUrl(item.photo, true)) {
-        card.innerHTML = `<div class="photo-open" style="cursor:default;"><img src="${item.photo}" alt="${item.title}" loading="lazy"></div>`;
+        card.innerHTML = `<div class="photo-open" style="cursor:default;"><img src="${esc(item.photo)}" alt="${esc(item.title)}" loading="lazy"></div>`;
       }
       const body = el('div', 'photo-card-body');
       if (item.subject) body.append(el('span', '', item.subject));
@@ -1453,10 +1473,10 @@
           const tile = el('article', 'resource-tile');
           tile.innerHTML = `
             <div>
-              <strong>${s.location}</strong>
-              <small style="display:block;margin-top:4px;">${s.mandal} Mandal · ${s.district} District</small>
+              <strong>${esc(s.location)}</strong>
+              <small style="display:block;margin-top:4px;">${esc(s.mandal)} Mandal · ${esc(s.district)} District</small>
             </div>
-            ${href ? `<a href="${href}" target="_blank" rel="noopener noreferrer" class="pill-btn" style="align-self:flex-start;margin-top:8px;">Visit Website</a>` : '<small>Official site link awaiting confirmation</small>'}
+            ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="pill-btn" style="align-self:flex-start;margin-top:8px;">Visit Website</a>` : '<small>Official site link awaiting confirmation</small>'}
           `;
           grid.append(tile);
         });
@@ -1498,7 +1518,7 @@
       <p class="form-helper" style="margin:0;">This inquiry notifies the Tgmsshankarapatnam office for guidance. It does not replace the CGG application.</p>
       <div class="form-grid-2">
         <div class="form-field"><label for="adm-student">Student Full Name *</label><input id="adm-student" required maxlength="150"></div>
-        <div class="form-field"><label for="adm-dob">Date of Birth *</label><input id="adm-dob" type="date" required max="${indiaToday()}"></div>
+        <div class="form-field"><label for="adm-dob">Date of Birth *</label><input id="adm-dob" type="date" required max="${esc(indiaToday())}"></div>
         <div class="form-field"><label for="adm-gender">Gender *</label><select id="adm-gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
         <div class="form-field"><label for="adm-class">Class / Stream Seeking Admission *</label><select id="adm-class" required><option value="">Select</option><option>Class VI</option><option>Class VII</option><option>Class VIII</option><option>Class IX</option><option>Class X</option><option>Intermediate I Year (MPC)</option><option>Intermediate I Year (BiPC)</option><option>Intermediate I Year (CEC)</option><option>Intermediate I Year (ACE)</option></select></div>
         <div class="form-field"><label for="adm-caste">Community / Category (Optional)</label><select id="adm-caste"><option value="Not specified">Not specified</option><option>SC</option><option>ST</option><option>BC-A</option><option>BC-B</option><option>BC-C</option><option>BC-D</option><option>BC-E</option><option>OC</option></select></div>
@@ -1522,7 +1542,7 @@
     `;
 
     let savedCopy = null;
-    let requestId = crypto.randomUUID();
+    let requestId = newRequestId();
     const getValues = () => ({
       studentName: form.querySelector('#adm-student').value.trim(),
       dob: form.querySelector('#adm-dob').value.trim(),
@@ -1542,11 +1562,11 @@
       return `
         <section class="inquiry-receipt">
           <h1>Tgmsshankarapatnam — Admission Inquiry Copy</h1>
-          <p><strong>Reference:</strong> ${copy.reference || 'DRAFT (Not submitted yet)'}</p>
-          <p><strong>Student:</strong> ${vals.studentName || '—'} · <strong>DOB:</strong> ${vals.dob || '—'} · <strong>Gender:</strong> ${vals.gender || '—'}</p>
-          <p><strong>Class Sought:</strong> ${vals.targetClass || '—'} · <strong>Category:</strong> ${vals.casteCategory || '—'}</p>
-          <p><strong>Parent / Guardian:</strong> ${vals.fatherName || '—'} · <strong>Mobile:</strong> ${vals.phone || '—'}</p>
-          <p><strong>Address:</strong> ${vals.address || '—'}</p>
+          <p><strong>Reference:</strong> ${esc(copy.reference || 'DRAFT (Not submitted yet)')}</p>
+          <p><strong>Student:</strong> ${esc(vals.studentName || '—')} · <strong>DOB:</strong> ${esc(vals.dob || '—')} · <strong>Gender:</strong> ${esc(vals.gender || '—')}</p>
+          <p><strong>Class Sought:</strong> ${esc(vals.targetClass || '—')} · <strong>Category:</strong> ${esc(vals.casteCategory || '—')}</p>
+          <p><strong>Parent / Guardian:</strong> ${esc(vals.fatherName || '—')} · <strong>Mobile:</strong> ${esc(vals.phone || '—')}</p>
+          <p><strong>Address:</strong> ${esc(vals.address || '—')}</p>
         </section>
       `;
     }
@@ -1576,7 +1596,7 @@
       const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
       const a = el('a');
       a.href = url;
-      a.download = `Tgmsshankarapatnam-Inquiry-${copy.reference || 'Draft'}.html`;
+      a.download = `Tgmsshankarapatnam-Inquiry-${String(copy.reference || 'Draft').replace(/[^A-Za-z0-9_-]/g, '')}.html`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     };
@@ -1597,13 +1617,13 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...data, consent: form.querySelector('#adm-consent').checked, requestId })
         });
-        const json = await res.json();
+        const json = await readJson(res);
         if (!res.ok) throw new Error(json.error || 'Unable to submit inquiry.');
         status.classList.add('success');
         status.textContent = `Inquiry saved. Reference Number: ${json.appNumber}. Official CGG application is separate.`;
         savedCopy = { data, reference: json.appNumber };
         form.reset();
-        requestId = crypto.randomUUID();
+        requestId = newRequestId();
       } catch (err) {
         status.classList.add('error');
         status.textContent = err.message;
@@ -1627,21 +1647,21 @@
         <div class="bento-2col" style="margin-bottom:24px;">
           <div class="surface-panel">
             <span class="section-eyebrow">CAMPUS OFFICE</span>
-            <h3 style="margin:0 0 8px;color:var(--primary-deep);">${d.settings?.schoolTitle || t('schoolFull')}</h3>
-            <p style="color:var(--ink-muted);margin:0 0 14px;">${d.address || t('location')}</p>
+            <h3 style="margin:0 0 8px;color:var(--primary-deep);">${esc(d.settings?.schoolTitle || t('schoolFull'))}</h3>
+            <p style="color:var(--ink-muted);margin:0 0 14px;">${esc(d.address || t('location'))}</p>
             <div class="divide-list">
-              <div class="divide-list-item"><span>Principal</span><strong>${princ.name} (${princ.designation || 'Principal FAC'})</strong></div>
-              <div class="divide-list-item"><span>Phone</span><a href="tel:+91${String(princ.phone || '').replace(/[^0-9]/g, '')}">${princ.phone}</a></div>
-              <div class="divide-list-item"><span>Email</span><a href="mailto:${princ.email}">${princ.email}</a></div>
+              <div class="divide-list-item"><span>Principal</span><strong>${esc(princ.name)} (${esc(princ.designation || 'Principal FAC')})</strong></div>
+              <div class="divide-list-item"><span>Phone</span><a href="tel:+91${esc(String(princ.phone || '').replace(/[^0-9]/g, ''))}">${esc(princ.phone)}</a></div>
+              <div class="divide-list-item"><span>Email</span><a href="mailto:${esc(princ.email)}">${esc(princ.email)}</a></div>
             </div>
             <div class="cta-row" style="margin-top:18px;margin-bottom:0;">
-              <a href="${safeUrl(d.mapUrl) || '#'}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Google Maps</a>
+              <a href="${safeUrl(d.mapUrl) || 'https://www.google.com/maps/search/?api=1&amp;query=Telangana+Model+School+Shankarapatnam'}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Google Maps</a>
               <a href="#feedback" class="btn btn-secondary">Share Community Feedback</a>
             </div>
           </div>
           <div class="surface-panel">
             <span class="section-eyebrow">LOCATION MAP</span>
-            <iframe class="map-frame" title="Tgmsshankarapatnam Map" src="https://maps.google.com/maps?q=${lat},${lng}&hl=en&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            <iframe class="map-frame" title="Tgmsshankarapatnam Map" src="https://maps.google.com/maps?q=${esc(lat)},${esc(lng)}&hl=en&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           </div>
         </div>
       `;
@@ -1679,7 +1699,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            requestId: crypto.randomUUID(),
+            requestId: newRequestId(),
             name: form.querySelector('#fb-name').value.trim(),
             role: form.querySelector('#fb-role').value,
             contact: form.querySelector('#fb-contact').value.trim(),
@@ -1688,7 +1708,7 @@
             consent: form.querySelector('#fb-consent').checked
           })
         });
-        const json = await res.json();
+        const json = await readJson(res);
         if (!res.ok) throw new Error(json.error || 'Could not send feedback.');
         status.classList.add('success');
         status.textContent = 'Thank you. Your feedback has been delivered privately to the school office.';
@@ -1717,7 +1737,7 @@
         </div>
         <form class="surface-panel form-stack" id="quick-admin-login">
           <h3 style="margin:0;color:var(--primary-deep);">Quick Administrator Sign In</h3>
-          <div class="form-field"><label for="qa-email">Admin Email</label><input id="qa-email" type="email" required value="${state.data.principal?.email || 'tgmsshankarapatnam.knr@gmail.com'}"></div>
+          <div class="form-field"><label for="qa-email">Admin Email</label><input id="qa-email" type="email" required value="${esc(state.data.principal?.email || 'tgmsshankarapatnam.knr@gmail.com')}"></div>
           <div class="form-field"><label for="qa-pass">Password</label><input id="qa-pass" type="password" required></div>
           <div><button type="submit" class="btn btn-primary" id="qa-btn">Sign In &amp; Open Console</button></div>
           <p class="form-status" id="qa-status" role="status"></p>
@@ -1741,7 +1761,7 @@
             password: form.querySelector('#qa-pass').value
           })
         });
-        const json = await res.json();
+        const json = await readJson(res);
         if (!res.ok) throw new Error(json.error || 'Authentication failed.');
         status.classList.add('success');
         status.textContent = 'Signed in. Opening Admin Portal...';
@@ -1755,8 +1775,26 @@
     main.append(shell);
   }
 
+  // Background data updates (initial load, admin live-sync) must not wipe a form
+  // the visitor is filling in: refresh only the header, ticker and footer then.
+  let formDirty = false;
+  document.addEventListener('input', e => {
+    if (e.target && e.target.closest && e.target.closest('#main form')) formDirty = true;
+  });
+  function refreshFromData() {
+    if (formDirty && document.querySelector('#main form')) {
+      applyScaleAndLang();
+      renderNav();
+      renderTicker();
+      renderFooter();
+      return;
+    }
+    renderRoute();
+  }
+
   // ── Main Router ───────────────────────────────────────────────────────────
   function renderRoute() {
+    formDirty = false;
     applyScaleAndLang();
     renderNav();
     renderTicker();
@@ -1828,7 +1866,7 @@
     if (calendar.status === 'fulfilled' && Array.isArray(calendar.value?.events)) state.calendarEvents = calendar.value.events;
 
     state.loading = false;
-    renderRoute();
+    refreshFromData();
   }
 
   // ── Global Event Listeners ────────────────────────────────────────────────
@@ -1909,7 +1947,7 @@
         ch.onmessage = e => {
           if (e.data?.data) {
             mergeProfile(e.data.data);
-            renderRoute();
+            refreshFromData();
           }
         };
       } catch {}
@@ -1919,7 +1957,7 @@
       if (e.key === 'tgms_school_data_live' && e.newValue) {
         try {
           mergeProfile(JSON.parse(e.newValue));
-          renderRoute();
+          refreshFromData();
         } catch {}
       }
     });

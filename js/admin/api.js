@@ -10,6 +10,8 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 window.escapeHtml = escapeHtml;
+// Callback form for .replace(/[&<>"']/g, escapeHtmlChar)
+window.escapeHtmlChar = function(ch) { return escapeHtml(ch); };
 
 window.AdminAPI = {
   esc: escapeHtml,
@@ -20,7 +22,13 @@ window.AdminAPI = {
     Object.entries(params).forEach(function(entry) {
       url.searchParams.set(entry[0], entry[1]);
     });
-    var r = await fetch(url.toString(), { credentials: 'include' });
+    var r;
+    try {
+      r = await fetch(url.toString(), { credentials: 'include' });
+    } catch (e) {
+      window.AdminAPI.showToast('Network error. Check your connection.', 'error');
+      return null;
+    }
     if (r.status === 401) {
       window.AdminAuth && window.AdminAuth.showLoginScreen();
       return null;
@@ -28,36 +36,32 @@ window.AdminAPI = {
     return window.AdminAPI._parse(r);
   },
 
-  async post(path, body) {
-    var r = await fetch(path, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    return window.AdminAPI._parse(r, path);
+  // Identical writes already in flight (e.g. a double-clicked Save) share one request.
+  _inflight: {},
+
+  async _send(method, path, body) {
+    var payload = body !== undefined ? JSON.stringify(body) : undefined;
+    var key = method + ' ' + path + ' ' + (payload || '');
+    var pending = window.AdminAPI._inflight;
+    if (pending[key]) return pending[key];
+    var opts = { method: method, credentials: 'include', headers: { 'Content-Type': 'application/json' } };
+    if (payload !== undefined) opts.body = payload;
+    pending[key] = (async function() {
+      try {
+        var r = await fetch(path, opts);
+        return await window.AdminAPI._parse(r, path);
+      } catch (e) {
+        return { error: 'Network error. Check your connection and try again.' };
+      } finally {
+        delete pending[key];
+      }
+    })();
+    return pending[key];
   },
 
-  async put(path, body) {
-    var r = await fetch(path, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    return window.AdminAPI._parse(r, path);
-  },
-
-  async del(path, body) {
-    var opts = {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' }
-    };
-    if (body !== undefined) opts.body = JSON.stringify(body);
-    var r = await fetch(path, opts);
-    return window.AdminAPI._parse(r, path);
-  },
+  post(path, body) { return window.AdminAPI._send('POST', path, body); },
+  put(path, body) { return window.AdminAPI._send('PUT', path, body); },
+  del(path, body) { return window.AdminAPI._send('DELETE', path, body); },
 
   // Parse a fetch Response safely: session expiry sends the user back to login,
   // and non-JSON error pages (e.g. 413/500 from the host) become { error }.

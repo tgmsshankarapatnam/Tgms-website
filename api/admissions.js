@@ -35,7 +35,7 @@ export default async function handler(req, res) {
       const { data, error } = await supabase
         .from('admission_inquiries')
         .insert([{
-          request_id: body.requestId || null,
+          request_id: body.requestId ? String(body.requestId).slice(0, 64) : null,
           reference_number: refNumber,
           student_name: studentName.slice(0, 150),
           dob: String(body.dob || '').trim().slice(0, 30) || null,
@@ -59,7 +59,7 @@ export default async function handler(req, res) {
           const existing = await supabase
             .from('admission_inquiries')
             .select('reference_number')
-            .eq('request_id', body.requestId)
+            .eq('request_id', String(body.requestId).slice(0, 64))
             .maybeSingle();
           if (existing?.data?.reference_number) {
             return res.status(200).json({

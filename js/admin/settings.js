@@ -75,12 +75,12 @@ window.AdminModules.settings = {
 
       if (res && res.success) {
         window.AdminAPI.showToast('Password updated successfully', 'success');
-        msgEl.innerHTML = '<span style="color:var(--success);">' + (res.message || 'Password updated.') + '</span>';
+        msgEl.innerHTML = '<span style="color:var(--success);">' + escapeHtml(res.message || 'Password updated.') + '</span>';
         document.getElementById('password-form').reset();
       } else {
         var err = res?.error || 'Failed to update password';
         window.AdminAPI.showToast(err, 'error');
-        msgEl.innerHTML = '<span style="color:var(--danger);">' + err + '</span>';
+        msgEl.innerHTML = '<span style="color:var(--danger);">' + escapeHtml(err) + '</span>';
       }
     };
   }

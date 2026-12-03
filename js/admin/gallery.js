@@ -52,6 +52,22 @@ window.AdminModules.gallery = {
     await this.loadGallery();
   },
 
+  broadcastGallery: async function() {
+    var all = await window.AdminAPI.get('/api/admin/gallery');
+    if (!all || !Array.isArray(all.data)) return;
+    window.AdminAPI.broadcastUpdate({
+      gallery: all.data.filter(function(x) { return x && x.is_active !== false; }).map(function(g) {
+        return {
+          src: g.image_url,
+          title: g.title,
+          te: g.caption || g.title,
+          category: g.category || 'School Photo Gallery',
+          gallery_type: g.gallery_type || (/campus/i.test(g.category || '') ? 'campus' : 'school')
+        };
+      })
+    });
+  },
+
   loadGallery: async function() {
     var params = {};
     if (this.selectedCategory) params.category = this.selectedCategory;
@@ -60,6 +76,7 @@ window.AdminModules.gallery = {
     if (!container) return;
 
     if (!res || !res.data || !res.data.length) {
+      this.data = [];
       container.innerHTML = '\
         <div class="card text-center" style="padding:56px 24px;">\
           <h3 style="font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">No photos found in this category</h3>\
@@ -70,7 +87,7 @@ window.AdminModules.gallery = {
     }
 
     this.data = res.data;
-    container.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:20px;">' +
+    container.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(min(280px, 100%), 1fr));gap:20px;">' +
       this.data.map(function(item) {
         var cat = item.category || 'School Photo Gallery';
         var isCampus = /campus/i.test(cat) || item.gallery_type === 'campus';
@@ -80,7 +97,7 @@ window.AdminModules.gallery = {
         return '\
           <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border-color);transition:transform 0.2s, box-shadow 0.2s;">\
             <div style="position:relative;height:190px;background:#0f172a;overflow:hidden;">\
-              <img src="' + item.image_url + '" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onerror="this.src=\'/images/default-avatar.svg\'" />\
+              <img src="' + escapeHtml(item.image_url) + '" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onerror="this.src=\'/images/default-avatar.svg\'" />\
               <span class="badge ' + (item.is_active ? 'badge-success' : 'badge-danger') + '" style="position:absolute;top:12px;right:12px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">\
                 ' + (item.is_active ? '● Live' : '○ Hidden') + '\
               </span>\
@@ -90,8 +107,8 @@ window.AdminModules.gallery = {
             </div>\
             <div style="padding:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between;">\
               <div>\
-                <h4 style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;word-break:break-word;">' + (item.title || 'Untitled Photo') + '</h4>\
-                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;line-height:1.45;">' + (item.caption || 'No caption provided.') + '</p>\
+                <h4 style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;word-break:break-word;">' + escapeHtml(item.title || 'Untitled Photo') + '</h4>\
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;line-height:1.45;">' + escapeHtml(item.caption || 'No caption provided.') + '</p>\
               </div>\
               <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--border-light);">\
                 <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.gallery.editItem(\'' + item.id + '\')">Edit</button>\
@@ -109,17 +126,7 @@ window.AdminModules.gallery = {
     if (res && res.success) {
       window.AdminAPI.showToast('Photo deleted successfully', 'info');
       await this.loadGallery();
-      window.AdminAPI.broadcastUpdate({
-        gallery: this.data.map(function(g) {
-          return {
-            src: g.image_url,
-            title: g.title,
-            te: g.caption || g.title,
-            category: g.category || 'School Photo Gallery',
-            gallery_type: g.gallery_type || (/campus/i.test(g.category || '') ? 'campus' : 'school')
-          };
-        })
-      });
+      await this.broadcastGallery();
     } else {
       window.AdminAPI.showToast(res?.error || 'Failed to delete photo', 'error');
     }
@@ -171,7 +178,7 @@ window.AdminModules.gallery = {
             \
             <div class="form-group-dash">\
               <label for="gallery-title">Photo Title *</label>\
-              <input type="text" id="gallery-title" required value="' + (item?.title || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Science Exhibition & Lab Experiments" />\
+              <input type="text" id="gallery-title" required value="' + (item?.title || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Science Exhibition & Lab Experiments" />\
             </div>\
             \
             <div class="form-row">\
@@ -193,7 +200,7 @@ window.AdminModules.gallery = {
             \
             <div class="form-group-dash">\
               <label for="gallery-caption">Caption / Description (Optional)</label>\
-              <textarea id="gallery-caption" rows="2" placeholder="Brief note about this event or activity...">' + (item?.caption || '') + '</textarea>\
+              <textarea id="gallery-caption" rows="2" placeholder="Brief note about this event or activity...">' + escapeHtml(item?.caption || '') + '</textarea>\
             </div>\
             \
             <div class="modal-footer">\
@@ -372,22 +379,13 @@ window.AdminModules.gallery = {
       }
 
       saveBtn.disabled = false;
+      saveBtn.textContent = isEdit ? 'Save Changes' : 'Upload & Publish';
 
       if (res && res.data) {
         window.AdminAPI.showToast(isEdit ? 'Photo updated' : 'Photo added to gallery', 'success');
         closeModal();
         await self.loadGallery();
-        window.AdminAPI.broadcastUpdate({
-          gallery: self.data.map(function(g) {
-            return {
-              src: g.image_url,
-              title: g.title,
-              te: g.caption || g.title,
-              category: g.category || 'School Photo Gallery',
-              gallery_type: g.gallery_type || (/campus/i.test(g.category || '') ? 'campus' : 'school')
-            };
-          })
-        });
+        await self.broadcastGallery();
       } else {
         window.AdminAPI.showToast(res?.error || 'Operation failed', 'error');
       }

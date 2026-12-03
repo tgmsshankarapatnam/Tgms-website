@@ -29,53 +29,53 @@ window.AdminModules.profile = {
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-name">Institution Name (English)</label>\
-            <input type="text" id="prof-name" value="' + (val.name || 'Tgmsshankarapatnam · Telangana Model School & Junior College').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-name" value="' + (val.name || 'Tgmsshankarapatnam · Telangana Model School & Junior College').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-telugu">Telugu Name</label>\
-            <input type="text" id="prof-telugu" value="' + (val.teluguName || 'తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-telugu" value="' + (val.teluguName || 'తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
         </div>\
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-udise">UDISE+ Code</label>\
-            <input type="text" id="prof-udise" value="' + (val.udise || '36131100206').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-udise" value="' + (val.udise || '36131100206').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-college">College Code</label>\
-            <input type="text" id="prof-college" value="' + (val.collegeCode || '15124').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-college" value="' + (val.collegeCode || '15124').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
         </div>\
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-welcome-title">Hero Welcome Headline</label>\
-            <input type="text" id="prof-welcome-title" value="' + (val.welcomeTitle || 'Tgmsshankarapatnam').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-welcome-title" value="' + (val.welcomeTitle || 'Tgmsshankarapatnam').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-youtube">Campus YouTube Video URL (Optional)</label>\
-            <input type="url" id="prof-youtube" value="' + (val.youtubeUrl || '').replace(/"/g, '&quot;') + '" placeholder="https://www.youtube.com/watch?v=..." />\
+            <input type="url" id="prof-youtube" value="' + (val.youtubeUrl || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="https://www.youtube.com/watch?v=..." />\
           </div>\
         </div>\
         <div class="form-group-dash">\
           <label for="prof-welcome-desc">Hero Introduction Summary</label>\
-          <textarea id="prof-welcome-desc" rows="2">' + (val.welcomeDescription || '').replace(/</g, '&lt;') + '</textarea>\
+          <textarea id="prof-welcome-desc" rows="2">' + (val.welcomeDescription || '').replace(/[&<>"']/g, escapeHtmlChar) + '</textarea>\
         </div>\
         <h3 style="font-size:1rem;font-weight:700;margin:22px 0 14px;color:var(--primary-hover);">Leadership &amp; Principal</h3>\
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-principal">Principal (FAC) Name</label>\
-            <input type="text" id="prof-principal" value="' + (val.principal || 'Dr. Bandari Sampath Kumar').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-principal" value="' + (val.principal || 'Dr. Bandari Sampath Kumar').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-qualification">Principal Qualification</label>\
-            <input type="text" id="prof-qualification" value="' + (val.principalQualification || 'Ph.D. in Chemistry, B.Ed.').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-qualification" value="' + (val.principalQualification || 'Ph.D. in Chemistry, B.Ed.').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
         </div>\
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-principal-photo-file">Principal Official Photograph</label>\
             <input type="file" id="prof-principal-photo-file" accept="image/*" />\
-            <input type="hidden" id="prof-principal-photo" value="' + princPhoto.replace(/"/g, '&quot;') + '" />\
+            <input type="hidden" id="prof-principal-photo" value="' + princPhoto.replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div style="display:flex;align-items:center;gap:12px;">\
             <img id="princ-photo-preview" src="' + (princPhoto || '/images/default-avatar.svg') + '" alt="Principal Photo" style="width:60px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);" onerror="this.src=\'/images/default-avatar.svg\'" />\
@@ -86,28 +86,28 @@ window.AdminModules.profile = {
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-email">School Office Email</label>\
-            <input type="email" id="prof-email" value="' + (val.email || 'tgmsshankarapatnam.knr@gmail.com').replace(/"/g, '&quot;') + '" />\
+            <input type="email" id="prof-email" value="' + (val.email || 'tgmsshankarapatnam.knr@gmail.com').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-phone">Contact Phone</label>\
-            <input type="text" id="prof-phone" value="' + (val.phone || '08727-285222').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-phone" value="' + (val.phone || '08727-285222').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
         </div>\
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-address">Address &amp; Mandal</label>\
-            <input type="text" id="prof-address" value="' + (val.address || 'Shankarapatnam (Village & Mandal), Karimnagar Dist.').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-address" value="' + (val.address || 'Shankarapatnam (Village & Mandal), Karimnagar Dist.').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-pincode">Postal PIN Code</label>\
-            <input type="text" id="prof-pincode" value="' + (val.pinCode || '505490').replace(/"/g, '&quot;') + '" />\
+            <input type="text" id="prof-pincode" value="' + (val.pinCode || '505490').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
         </div>\
         <div class="form-row" style="margin-top:10px;">\
           <div class="form-group-dash">\
             <label for="prof-campus-photo-file">Campus Hero Banner Photo</label>\
             <input type="file" id="prof-campus-photo-file" accept="image/*" />\
-            <input type="hidden" id="prof-campus-photo" value="' + campusPhoto.replace(/"/g, '&quot;') + '" />\
+            <input type="hidden" id="prof-campus-photo" value="' + campusPhoto.replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div style="display:flex;align-items:center;gap:12px;">\
             <img id="campus-photo-preview" src="' + (campusPhoto || '/images/og-share.jpg') + '" alt="Campus Photo" style="width:100px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);" />\

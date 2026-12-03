@@ -101,6 +101,7 @@ window.AdminModules.faculty = {
     if (!tbody) return;
 
     if (!res || !res.data || !res.data.length) {
+      this.data = [];
       tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted" style="padding:48px;">No faculty members found. Click "+ Add Faculty Member" to create one.</td></tr>';
       return;
     }
@@ -155,19 +156,19 @@ window.AdminModules.faculty = {
           <td>\
             <div style="display:flex;align-items:center;gap:12px;">\
               <div style="width:40px;height:40px;border-radius:50%;background:#e2e8f0;overflow:hidden;flex-shrink:0;border:1.5px solid var(--border-color);display:flex;align-items:center;justify-content:center;">\
-                ' + (f.photo_url ? '<img src="' + f.photo_url + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'/images/default-avatar.svg\'">' : '<span style="font-size:0.75rem;font-weight:700;">STAFF</span>') + '\
+                ' + (f.photo_url ? '<img src="' + escapeHtml(f.photo_url) + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'/images/default-avatar.svg\'">' : '<span style="font-size:0.75rem;font-weight:700;">STAFF</span>') + '\
               </div>\
               <div>\
-                <div style="font-weight:700;color:var(--text-primary);">' + (f.name || '') + '</div>\
+                <div style="font-weight:700;color:var(--text-primary);">' + escapeHtml(f.name || '') + '</div>\
               </div>\
             </div>\
           </td>\
           <td style="font-weight:600;color:var(--text-secondary);">\
-            <div>' + (f.designation || '-') + '</div>\
+            <div>' + escapeHtml(f.designation || '-') + '</div>\
             <div style="margin-top:4px;">' + self.getCategoryBadge(f.category) + '</div>\
           </td>\
-          <td><span class="badge badge-info">' + (f.subject || '-') + '</span></td>\
-          <td style="color:var(--text-muted);font-size:0.85rem;">' + (f.qualification || '-') + '</td>\
+          <td><span class="badge badge-info">' + escapeHtml(f.subject || '-') + '</span></td>\
+          <td style="color:var(--text-muted);font-size:0.85rem;">' + escapeHtml(f.qualification || '-') + '</td>\
           <td>\
             <button class="badge ' + (f.is_active ? 'badge-success' : 'badge-danger') + '" style="cursor:pointer;border:none;" onclick="window.AdminModules.faculty.toggleStatus(\'' + f.id + '\', ' + f.is_active + ')">\
               ' + (f.is_active ? '● Active' : '○ Hidden') + '\
@@ -188,7 +189,7 @@ window.AdminModules.faculty = {
     if (res && res.data) {
       window.AdminAPI.showToast('Faculty status updated', 'success');
       await this.loadFaculty();
-      window.AdminAPI.broadcastUpdate({ facultyList: this.data });
+      window.AdminAPI.broadcastUpdate({ facultyList: this.data.filter(function(x) { return x && x.is_active !== false; }) });
     } else {
       window.AdminAPI.showToast(res?.error || 'Failed to update status', 'error');
     }
@@ -200,7 +201,7 @@ window.AdminModules.faculty = {
     if (res && res.success) {
       window.AdminAPI.showToast('Faculty member removed', 'info');
       await this.loadFaculty();
-      window.AdminAPI.broadcastUpdate({ facultyList: this.data });
+      window.AdminAPI.broadcastUpdate({ facultyList: this.data.filter(function(x) { return x && x.is_active !== false; }) });
     } else {
       window.AdminAPI.showToast(res?.error || 'Failed to delete faculty', 'error');
     }
@@ -270,7 +271,7 @@ window.AdminModules.faculty = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="faculty-name">Full Name *</label>\
-                <input type="text" id="faculty-name" required value="' + (item?.name || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Dr. Bandari Sampath Kumar" />\
+                <input type="text" id="faculty-name" required value="' + (item?.name || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Dr. Bandari Sampath Kumar" />\
               </div>\
               <div class="form-group-dash">\
                 <label for="faculty-designation">Designation *</label>\
@@ -284,11 +285,11 @@ window.AdminModules.faculty = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="faculty-subject">Subject</label>\
-                <input type="text" id="faculty-subject" value="' + (item?.subject || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Mathematics / Botany / English" />\
+                <input type="text" id="faculty-subject" value="' + (item?.subject || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Mathematics / Botany / English" />\
               </div>\
               <div class="form-group-dash">\
                 <label for="faculty-qualification">Qualification</label>\
-                <input type="text" id="faculty-qualification" value="' + (item?.qualification || '').replace(/"/g, '&quot;') + '" placeholder="e.g. M.Sc., B.Ed., SET" />\
+                <input type="text" id="faculty-qualification" value="' + (item?.qualification || '').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. M.Sc., B.Ed., SET" />\
               </div>\
             </div>\
             \
@@ -372,7 +373,7 @@ window.AdminModules.faculty = {
 
       var optionsHtml = '<option value="">Select designation...</option>' +
         suggestions.map(function(s) {
-          return '<option value="' + s.replace(/"/g, '&quot;') + '">' + s + '</option>';
+          return '<option value="' + s.replace(/[&<>"']/g, escapeHtmlChar) + '">' + escapeHtml(s) + '</option>';
         }).join('') +
         '<option value="__other__">Other (Type custom designation)</option>';
       desigSelect.innerHTML = optionsHtml;
@@ -551,12 +552,13 @@ window.AdminModules.faculty = {
       }
 
       saveBtn.disabled = false;
+      saveBtn.textContent = isEdit ? 'Save Changes' : 'Add Faculty Member';
 
       if (res && res.data) {
         window.AdminAPI.showToast(isEdit ? 'Faculty member updated' : 'Faculty member added', 'success');
         closeModal();
         await self.loadFaculty();
-        window.AdminAPI.broadcastUpdate({ facultyList: self.data });
+        window.AdminAPI.broadcastUpdate({ facultyList: self.data.filter(function(x) { return x && x.is_active !== false; }) });
       } else {
         window.AdminAPI.showToast(res?.error || 'Operation failed', 'error');
       }

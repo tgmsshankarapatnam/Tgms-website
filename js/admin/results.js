@@ -43,8 +43,8 @@ window.AdminModules.results = {
     var html = '<div style="display:flex;flex-direction:column;gap:22px;">';
 
     html += '<div class="form-row">' +
-      '<div class="form-group-dash"><label for="res-title">Page Heading</label><input type="text" id="res-title" value="' + String(s.title || '').replace(/"/g, '&quot;') + '"></div>' +
-      '<div class="form-group-dash"><label for="res-subtitle">Page Subtitle</label><input type="text" id="res-subtitle" value="' + String(s.subtitle || '').replace(/"/g, '&quot;') + '"></div>' +
+      '<div class="form-group-dash"><label for="res-title">Page Heading</label><input type="text" id="res-title" value="' + String(s.title || '').replace(/[&<>"']/g, escapeHtmlChar) + '"></div>' +
+      '<div class="form-group-dash"><label for="res-subtitle">Page Subtitle</label><input type="text" id="res-subtitle" value="' + String(s.subtitle || '').replace(/[&<>"']/g, escapeHtmlChar) + '"></div>' +
       '</div>';
 
     // Key Metric Cards
@@ -56,8 +56,8 @@ window.AdminModules.results = {
 
     (s.metrics || []).forEach(function(m, idx) {
       html += '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;">' +
-        '<input type="text" placeholder="Label (e.g. SSC Pass Track Record)" value="' + String(m.label || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateMetric(' + idx + ',\'label\',this.value)" style="padding:8px 10px;border:1px solid var(--border-color);border-radius:6px;">' +
-        '<input type="text" placeholder="Value (e.g. 100%)" value="' + String(m.value || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateMetric(' + idx + ',\'value\',this.value)" style="padding:8px 10px;border:1px solid var(--border-color);border-radius:6px;">' +
+        '<input type="text" placeholder="Label (e.g. SSC Pass Track Record)" value="' + String(m.label || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateMetric(' + idx + ',\'label\',this.value)" style="padding:8px 10px;border:1px solid var(--border-color);border-radius:6px;">' +
+        '<input type="text" placeholder="Value (e.g. 100%)" value="' + String(m.value || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateMetric(' + idx + ',\'value\',this.value)" style="padding:8px 10px;border:1px solid var(--border-color);border-radius:6px;">' +
         '<button type="button" class="btn btn-sm btn-danger" onclick="window.AdminModules.results.removeMetric(' + idx + ')">Remove</button>' +
         '</div>';
     });
@@ -75,12 +75,12 @@ window.AdminModules.results = {
     } else {
       (s.yearWise || []).forEach(function(row, idx) {
         html += '<div style="display:grid;grid-template-columns:repeat(6, minmax(90px,1fr)) auto;gap:8px;align-items:center;padding:10px;background:var(--bg-main);border-radius:8px;">' +
-          '<input type="text" placeholder="Year (2025–26)" value="' + String(row.year || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'year\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
-          '<input type="text" placeholder="Exam (SSC / IPE)" value="' + String(row.exam || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'exam\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
-          '<input type="text" placeholder="Appeared" value="' + String(row.appeared || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'appeared\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
-          '<input type="text" placeholder="Passed" value="' + String(row.passed || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'passed\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
-          '<input type="text" placeholder="Pass %" value="' + String(row.passPct || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'passPct\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
-          '<input type="text" placeholder="Top Score" value="' + String(row.topScore || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'topScore\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
+          '<input type="text" placeholder="Year (2025–26)" value="' + String(row.year || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'year\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
+          '<input type="text" placeholder="Exam (SSC / IPE)" value="' + String(row.exam || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'exam\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
+          '<input type="text" placeholder="Appeared" value="' + String(row.appeared || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'appeared\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
+          '<input type="text" placeholder="Passed" value="' + String(row.passed || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'passed\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
+          '<input type="text" placeholder="Pass %" value="' + String(row.passPct || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'passPct\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
+          '<input type="text" placeholder="Top Score" value="' + String(row.topScore || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'topScore\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
           '<button type="button" class="btn btn-sm btn-danger" onclick="window.AdminModules.results.removeRow(' + idx + ')">Remove</button>' +
           '</div>';
       });
@@ -89,8 +89,8 @@ window.AdminModules.results = {
 
     // Methodology
     html += '<div style="padding:18px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-main);">' +
-      '<div class="form-group-dash"><label for="res-meth-title">Methodology Heading</label><input type="text" id="res-meth-title" value="' + String(s.methodologyTitle || '').replace(/"/g, '&quot;') + '"></div>' +
-      '<div class="form-group-dash" style="margin-bottom:0;"><label for="res-meth-text">Methodology Description</label><textarea id="res-meth-text" rows="3">' + String(s.methodologyText || '').replace(/</g, '&lt;') + '</textarea></div>' +
+      '<div class="form-group-dash"><label for="res-meth-title">Methodology Heading</label><input type="text" id="res-meth-title" value="' + String(s.methodologyTitle || '').replace(/[&<>"']/g, escapeHtmlChar) + '"></div>' +
+      '<div class="form-group-dash" style="margin-bottom:0;"><label for="res-meth-text">Methodology Description</label><textarea id="res-meth-text" rows="3">' + String(s.methodologyText || '').replace(/[&<>"']/g, escapeHtmlChar) + '</textarea></div>' +
       '</div>';
 
     html += '</div>';

@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       const { error } = await supabase
         .from('feedback')
         .insert([{
-          request_id: body.requestId || null,
+          request_id: body.requestId ? String(body.requestId).slice(0, 64) : null,
           name: String(body.name || '').trim().slice(0, 120) || 'Anonymous',
           role,
           contact: String(body.contact || '').trim().slice(0, 120),

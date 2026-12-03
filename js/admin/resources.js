@@ -71,7 +71,7 @@ window.AdminModules.resources = {
         list.forEach(function(item, idx) {
           html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr)) auto;gap:8px;align-items:center;padding:10px;background:var(--bg-main);border-radius:8px;">';
           sec.fields.forEach(function(f) {
-            html += '<input type="text" placeholder="' + f[1] + '" value="' + String(item[f[0]] || '').replace(/"/g, '&quot;') + '" oninput="window.AdminModules.resources.updateItem(\'' + sec.key + '\',' + idx + ',\'' + f[0] + '\',this.value)" style="padding:8px 10px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.85rem;">';
+            html += '<input type="text" placeholder="' + f[1] + '" value="' + String(item[f[0]] || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.resources.updateItem(\'' + sec.key + '\',' + idx + ',\'' + f[0] + '\',this.value)" style="padding:8px 10px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.85rem;">';
           });
           html += '<button type="button" class="btn btn-sm btn-danger" onclick="window.AdminModules.resources.removeItem(\'' + sec.key + '\',' + idx + ')">Remove</button></div>';
         });
@@ -92,7 +92,7 @@ window.AdminModules.resources = {
       var rows = (self.state.seatsConfig && self.state.seatsConfig[groupKey]) || [];
       host.innerHTML = rows.map(function(r, idx) {
         return '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
-          '<input type="text" value="' + String(r[0]).replace(/"/g, '&quot;') + '" placeholder="Name" oninput="window.AdminModules.resources.updateSeat(\'' + groupKey + '\',' + idx + ',0,this.value)" style="flex:1;padding:7px 10px;border:1px solid var(--border-color);border-radius:6px;">' +
+          '<input type="text" value="' + String(r[0]).replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="Name" oninput="window.AdminModules.resources.updateSeat(\'' + groupKey + '\',' + idx + ',0,this.value)" style="flex:1;padding:7px 10px;border:1px solid var(--border-color);border-radius:6px;">' +
           '<input type="number" min="0" value="' + (Number(r[1]) || 0) + '" placeholder="Seats" oninput="window.AdminModules.resources.updateSeat(\'' + groupKey + '\',' + idx + ',1,this.value)" style="width:90px;padding:7px 10px;border:1px solid var(--border-color);border-radius:6px;">' +
           '<button type="button" class="btn btn-sm btn-danger" onclick="window.AdminModules.resources.removeSeat(\'' + groupKey + '\',' + idx + ')">X</button>' +
           '</div>';
