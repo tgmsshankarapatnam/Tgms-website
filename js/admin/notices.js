@@ -10,7 +10,7 @@ window.AdminModules.notices = {
     view.innerHTML = '\
       <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">\
         <div>\
-          <h1>🗞️ Live Flash News Editor</h1>\
+          <h1>Live Flash News Editor</h1>\
           <p>Add, edit, toggle, and delete official school flash notices and announcements.</p>\
         </div>\
         <button id="add-notice-btn" class="btn btn-primary-dash">+ New Notice</button>\
@@ -64,8 +64,8 @@ window.AdminModules.notices = {
           <td style="white-space:nowrap;color:#64748b;">' + (n.date || '-') + '</td>\
           <td style="text-align:right;">\
             <div class="table-actions" style="justify-content:flex-end;">\
-              <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.notices.editNotice(\'' + n.id + '\')">✏️ Edit</button>\
-              <button class="btn btn-sm btn-danger" onclick="window.AdminModules.notices.deleteNotice(\'' + n.id + '\')">🗑️</button>\
+              <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.notices.editNotice(\'' + n.id + '\')">Edit</button>\
+              <button class="btn btn-sm btn-danger" onclick="window.AdminModules.notices.deleteNotice(\'' + n.id + '\')">Delete</button>\
             </div>\
           </td>\
         </tr>';

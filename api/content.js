@@ -1,119 +1,66 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
-import fs from 'fs';
-import path from 'path';
-
-const PROFILE_KEY = 'tgms_profile_tgms-somaram';
-
-function getFallbackData() {
-  try {
-    const p = path.join(process.cwd(), 'data', 'school-data.json');
-    if (fs.existsSync(p)) {
-      return JSON.parse(fs.readFileSync(p, 'utf-8'));
-    }
-  } catch (e) {}
-  return null;
-}
+import {
+  PROFILE_KEY,
+  setCorsAndNoCache,
+  parseBody,
+  readLocalSchoolData,
+  writeLocalSchoolData,
+  getOrSeedProfileRecord,
+  upsertProfileValues,
+  normalizeFacultyCategory,
+  isAuthenticated
+} from '../lib/constants.js';
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-  res.setHeader('Pragma', 'no-cache');
+  setCorsAndNoCache(res, 'GET, PUT, OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(200).end();
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
-
-  // GET: Real-time sync of school profile + active faculty + gallery + notices
   if (req.method === 'GET') {
     if (isSupabaseConfigured()) {
       try {
-        const [profileRes, facultyRes, galleryRes, noticesRes] = await Promise.all([
-          supabase
-            .from('school_profiles')
-            .select('values, revision')
-            .eq('profile_key', PROFILE_KEY)
-            .maybeSingle(),
-          supabase
-            .from('faculty')
-            .select('*')
-            .eq('is_active', true)
-            .order('order_index', { ascending: true }),
-          supabase
-            .from('gallery_items')
-            .select('*')
-            .eq('is_active', true)
-            .order('created_at', { ascending: false }),
-          supabase
-            .from('notices')
-            .select('*')
-            .eq('is_active', true)
-            .order('created_at', { ascending: false })
+        const [profileRes, facultyRes, galleryRes, noticesRes, strengthRes, sectionRes, resourcesRes] = await Promise.all([
+          getOrSeedProfileRecord(supabase),
+          supabase.from('faculty').select('*').eq('is_active', true).order('order_index', { ascending: true }),
+          supabase.from('gallery_items').select('*').eq('is_active', true).order('order_index', { ascending: true }).order('created_at', { ascending: false }),
+          supabase.from('notices').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+          supabase.from('student_strength').select('*').eq('is_active', true).order('order_index', { ascending: true }),
+          supabase.from('section_strength').select('*').eq('is_active', true).order('order_index', { ascending: true }),
+          supabase.from('school_resources').select('*').eq('is_active', true).order('order_index', { ascending: true })
         ]);
 
-        let profileValues = profileRes.data?.values || getFallbackData() || {};
+        let profileValues = profileRes?.values || readLocalSchoolData() || {};
         if (typeof profileValues === 'string') {
           try { profileValues = JSON.parse(profileValues); } catch {}
         }
 
+        // Remove deprecated alumni data
+        delete profileValues.alumni;
+
         // Live Faculty Sync
         if (facultyRes.data && facultyRes.data.length > 0) {
-          const rawRows = facultyRes.data.filter(f => f && f.is_active !== false);
           const seenFaculty = new Set();
           const facultyRows = [];
-          for (const f of rawRows) {
+          for (const f of facultyRes.data) {
+            if (!f || f.is_active === false) continue;
             const key = (f.name || f.id || '').trim().toLowerCase();
             if (!key || seenFaculty.has(key)) continue;
             seenFaculty.add(key);
+            f.category = normalizeFacultyCategory(f.category, f.designation);
             facultyRows.push(f);
           }
 
-          function normalizeCategory(cat, des) {
-            if (cat && ['teaching', 'guest', 'vocational', 'support'].includes(cat)) return cat;
-            const d = String(des || '').toUpperCase();
-            if (d.includes('HBT') || d.includes('GUEST')) return 'guest';
-            if (d.includes('VOCATIONAL') || d.includes('TRAINER')) return 'vocational';
-            if (d.includes('SUPPORT') || d.includes('ATTENDER') || d.includes('WATCHMAN') || 
-                d.includes('OFFICE') || d.includes('ASSISTANT') || d.includes('SWEEPER') || 
-                d.includes('SCAVENGER') || d.includes('OPERATOR') || d.includes('RECORD') || 
-                d.includes('PHYSICAL DIRECTOR') || d.includes('PD') || d.includes('STAFF')) {
-              return 'support';
-            }
-            return 'teaching';
-          }
-
-          facultyRows.forEach(f => {
-            f.category = normalizeCategory(f.category, f.designation);
-          });
-
           profileValues.facultyList = facultyRows;
 
-          const regular = facultyRows.filter(f => f.category === 'teaching');
-          const guest = facultyRows.filter(f => f.category === 'guest');
-          const vocational = facultyRows.filter(f => f.category === 'vocational');
-          const support = facultyRows.filter(f => f.category === 'support');
+          const mapRow = f => [
+            f.name,
+            f.designation + (f.subject ? ' / ' + f.subject : ''),
+            f.qualification || ''
+          ];
 
-          profileValues.faculty = regular.map(f => [
-            f.name,
-            f.designation + (f.subject ? ' / ' + f.subject : ''),
-            f.qualification || ''
-          ]);
-          profileValues.guest = guest.map(f => [
-            f.name,
-            f.designation + (f.subject ? ' / ' + f.subject : ''),
-            f.qualification || ''
-          ]);
-          profileValues.vocational = vocational.map(f => [
-            f.name,
-            f.designation + (f.subject ? ' / ' + f.subject : ''),
-            f.qualification || ''
-          ]);
-          profileValues.support = support.map(f => [
-            f.name,
-            f.designation + (f.subject ? ' / ' + f.subject : ''),
-            f.qualification || ''
-          ]);
+          profileValues.faculty = facultyRows.filter(f => f.category === 'teaching').map(mapRow);
+          profileValues.guest = facultyRows.filter(f => f.category === 'guest').map(mapRow);
+          profileValues.vocational = facultyRows.filter(f => f.category === 'vocational').map(mapRow);
+          profileValues.support = facultyRows.filter(f => f.category === 'support').map(mapRow);
 
           profileValues.staffPhotos = profileValues.staffPhotos || {};
           facultyRows.forEach(f => {
@@ -126,24 +73,20 @@ export default async function handler(req, res) {
             profileValues.principal.name = princ.name;
             profileValues.principal.designation = princ.designation;
             profileValues.principal.qualification = princ.qualification;
-            profileValues.principal.email = profileValues.principal.email || 'tgmssomaram.knr@gmail.com';
-            profileValues.principal.phone = profileValues.principal.phone || '08727-285222';
             if (princ.photo_url) profileValues.principalPhoto = princ.photo_url;
           }
         } else {
-          profileValues.guest = [];
-          profileValues.vocational = [];
-          profileValues.support = [];
+          profileValues.guest = profileValues.guest || [];
+          profileValues.vocational = profileValues.vocational || [];
+          profileValues.support = profileValues.support || [];
         }
 
-        // Live Gallery Sync (Strictly separate from faculty photos)
-        if (Array.isArray(galleryRes.data)) {
+        // Live Gallery Sync (excluding faculty portraits)
+        if (Array.isArray(galleryRes.data) && galleryRes.data.length > 0) {
           const facultyPhotoUrls = new Set();
-          if (Array.isArray(profileValues.facultyList)) {
-            profileValues.facultyList.forEach(f => {
-              if (f && f.photo_url) facultyPhotoUrls.add(String(f.photo_url).trim().toLowerCase());
-            });
-          }
+          (profileValues.facultyList || []).forEach(f => {
+            if (f?.photo_url) facultyPhotoUrls.add(String(f.photo_url).trim().toLowerCase());
+          });
           if (profileValues.principalPhoto) facultyPhotoUrls.add(String(profileValues.principalPhoto).trim().toLowerCase());
           if (profileValues.staffPhotos) {
             Object.values(profileValues.staffPhotos).forEach(u => {
@@ -158,8 +101,7 @@ export default async function handler(req, res) {
               if (facultyPhotoUrls.has(url)) return false;
               if (url.includes('/school-media/faculty/') || url.includes('/faculty/')) return false;
               const meta = ((g.category || '') + ' ' + (g.title || '')).toLowerCase();
-              if (/^(faculty|teacher|staff|principal)/i.test(meta)) return false;
-              return true;
+              return !/^(faculty|teacher|staff|principal)/i.test(meta);
             })
             .map(g => ({
               src: g.image_url,
@@ -172,107 +114,136 @@ export default async function handler(req, res) {
 
         // Live Notices & Flash News Sync
         if (Array.isArray(noticesRes.data)) {
-          const mappedNotices = noticesRes.data.map(n => ({
-            id: n.id,
-            title: n.title,
-            detail: n.detail || n.title,
-            date: n.date || new Date().toISOString().slice(0, 10)
-          }));
+          const mappedNotices = noticesRes.data
+            .filter(n => n && n.title)
+            .map(n => ({
+              id: n.id,
+              title: n.title,
+              detail: n.detail || n.title,
+              category: n.category || 'general',
+              priority: n.priority || 'normal',
+              attachment_url: n.attachment_url || '',
+              date: n.date || new Date().toISOString().slice(0, 10)
+            }));
           profileValues.notices = mappedNotices;
           profileValues.flashNews = mappedNotices;
         }
 
-        // Clean out any lingering false or mock data
-        profileValues.showAdmissionSeats = Boolean(profileValues.showAdmissionSeats && profileValues.seatsConfig);
-        if (Array.isArray(profileValues.flashNews)) {
-          profileValues.flashNews = profileValues.flashNews.filter(n => n && n.title && !String(n.id).startsWith('somaram-welcome-'));
-        }
-        if (Array.isArray(profileValues.notices)) {
-          profileValues.notices = profileValues.notices.filter(n => n && n.title && !String(n.id).startsWith('somaram-welcome-'));
+        // Live Normalized Student Strength Sync (if populated in relational tables)
+        if (Array.isArray(strengthRes.data) && strengthRes.data.length > 0 && !profileValues.strength) {
+          const year = strengthRes.data[0].academic_year || '2026–27';
+          const byGroup = {
+            high_school: { title: 'School · Classes VI–X', rows: [] },
+            intermediate_1: { title: 'Junior College · First Year (Intermediate)', rows: [] },
+            intermediate_2: { title: 'Junior College · Second Year (Intermediate)', rows: [] }
+          };
+          strengthRes.data.forEach(r => {
+            if (byGroup[r.group_type]) {
+              byGroup[r.group_type].rows.push([r.class_name, r.boys, r.girls]);
+            }
+          });
+          profileValues.strength = {
+            year,
+            groups: Object.values(byGroup).filter(g => g.rows.length > 0),
+            sections: Array.isArray(sectionRes.data)
+              ? sectionRes.data.map(s => [s.section_name, s.total_students])
+              : []
+          };
         }
 
-        // Ensure strength, alumni, and principalPress are present
-        const fallback = getFallbackData();
-        if (!profileValues.strength && fallback?.strength) {
-          profileValues.strength = fallback.strength;
+        // Live School Resources Sync (if present in school_resources table)
+        if (Array.isArray(resourcesRes.data) && resourcesRes.data.length > 0) {
+          const mapType = {
+            facility: 'facilities',
+            cocurricular: 'cocurricular',
+            extracurricular: 'extracurricular',
+            innovation: 'innovation',
+            govt_order: 'govtOrders',
+            download: 'downloads'
+          };
+          const grouped = {};
+          for (const r of resourcesRes.data) {
+            const key = mapType[r.section_type];
+            if (!key) continue;
+            grouped[key] = grouped[key] || [];
+            grouped[key].push({
+              id: r.id,
+              title: r.title,
+              subject: r.subtitle_or_subject || '',
+              text: r.description || '',
+              ref: r.reference_code || '',
+              date: r.resource_date || '',
+              url: r.url || '',
+              photo: r.photo_url || ''
+            });
+          }
+          for (const [k, arr] of Object.entries(grouped)) {
+            if (arr.length && (!Array.isArray(profileValues[k]) || profileValues[k].length === 0)) {
+              profileValues[k] = arr;
+            }
+          }
         }
-        if (!profileValues.alumni && Array.isArray(fallback?.alumni)) {
-          profileValues.alumni = fallback.alumni;
-        }
-        if (!profileValues.principalPress && fallback?.principalPress) {
-          profileValues.principalPress = fallback.principalPress;
-        }
+
+        const fallback = readLocalSchoolData();
+        if (!profileValues.strength && fallback?.strength) profileValues.strength = fallback.strength;
+        if (!profileValues.results && fallback?.results) profileValues.results = fallback.results;
+        if (!profileValues.principalPress && fallback?.principalPress) profileValues.principalPress = fallback.principalPress;
+        if (!profileValues.gallery && Array.isArray(fallback?.gallery)) profileValues.gallery = fallback.gallery;
+        profileValues.showAdmissionSeats = Boolean(profileValues.showAdmissionSeats);
 
         return res.status(200).json({
           values: {
             [PROFILE_KEY]: JSON.stringify(profileValues)
           },
-          revision: profileRes.data?.revision || 1
+          revision: profileRes?.revision || 1
         });
       } catch (err) {
         console.error('Supabase query error in api/content:', err);
       }
     }
 
-    // Fallback to local data file
-    const localData = getFallbackData();
+    const localData = readLocalSchoolData() || {};
+    delete localData.alumni;
     return res.status(200).json({
       values: {
-        [PROFILE_KEY]: JSON.stringify(localData || {})
+        [PROFILE_KEY]: JSON.stringify(localData)
       },
       revision: 1
     });
   }
 
-  // PUT: Save updated school profile (from Admin Panel)
   if (req.method === 'PUT') {
+    // Writing the whole school profile is an admin-only operation.
+    if (!isAuthenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
     if (!isSupabaseConfigured()) {
       return res.status(503).json({
-        error: 'Supabase is not configured yet. Add SUPABASE_URL and SUPABASE_ANON_KEY to your Vercel Environment Variables.'
+        error: 'Supabase is not configured yet. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to your environment variables.'
       });
     }
 
     try {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const body = parseBody(req);
       const valuesObj = body.values || {};
       const profileData = valuesObj[PROFILE_KEY] || valuesObj;
       const parsed = typeof profileData === 'string' ? JSON.parse(profileData) : profileData;
-      const nextRevision = (body.revision || 1) + 1;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return res.status(400).json({ error: 'Invalid profile payload' });
+      }
+      delete parsed.alumni;
 
-      const { data, error } = await supabase
-        .from('school_profiles')
-        .upsert({
-          id: PROFILE_KEY,
-          profile_key: PROFILE_KEY,
-          values: parsed,
-          revision: nextRevision,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'profile_key' })
-        .select()
-        .single();
-
+      const { data, error } = await upsertProfileValues(supabase, parsed, body.revision || 1);
       if (error) {
-        console.error('Failed to update Supabase school profile:', error);
         return res.status(500).json({ error: error.message });
       }
 
-      // Also update local file if present
-      try {
-        const localPath = path.join(process.cwd(), 'data', 'school-data.json');
-        if (fs.existsSync(localPath)) {
-          fs.writeFileSync(localPath, JSON.stringify(parsed, null, 2), 'utf-8');
-        }
-      } catch (writeErr) {
-        console.warn('Could not write local data/school-data.json:', writeErr.message);
-      }
+      writeLocalSchoolData(parsed);
 
       return res.status(200).json({
         success: true,
-        revision: nextRevision,
+        revision: data.revision,
         data
       });
     } catch (err) {
-      console.error('Content update error:', err);
       return res.status(500).json({ error: err.message });
     }
   }

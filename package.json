@@ -1,7 +1,7 @@
 {
-  "name": "tgms-somaram-website",
-  "version": "1.0.0",
-  "description": "Official website and administration platform for Telangana Model School & Junior College, Somaram",
+  "name": "tgmsshankarapatnam-website",
+  "version": "2.0.0",
+  "description": "Official website and administration platform for Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam)",
   "type": "module",
   "main": "index.html",
   "scripts": {

@@ -1,5 +1,4 @@
-// message.js — Principal's Message & Press Note Manager
-// Telangana Model School & Junior College, Somaram
+// message.js — Principal's Message & Press Note Manager (Tgmsshankarapatnam)
 
 window.AdminModules = window.AdminModules || {};
 window.AdminModules.message = {
@@ -10,7 +9,7 @@ window.AdminModules.message = {
     view.innerHTML = '\
       <div class="section-header">\
         <div>\
-          <h1>📜 Principal’s Message & Leadership Address</h1>\
+          <h1>Principal’s Message &amp; Leadership Address</h1>\
           <p>Publish inspiring guidance, press releases, important notices, and announcements from the Principal’s desk.</p>\
         </div>\
       </div>\
@@ -34,7 +33,7 @@ window.AdminModules.message = {
       <form id="principal-message-form">\
         <div style="display:grid;grid-template-columns:1fr;gap:24px;">\
           <!-- Section 1: Main Headings -->\
-          <div style="background:#f8fafc;padding:20px;border-radius:10px;border:1px solid #e2e8f0;">\
+            <div style="background:var(--bg-main);padding:20px;border-radius:10px;border:1px solid var(--border-color);">\
             <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:14px;color:#1e293b;">1. Message Titles</h3>\
             <div class="form-row">\
               <div class="form-group-dash">\
@@ -49,7 +48,7 @@ window.AdminModules.message = {
           </div>\
 \
           <!-- Section 2: Inspiring Body Message -->\
-          <div style="background:#f8fafc;padding:20px;border-radius:10px;border:1px solid #e2e8f0;">\
+            <div style="background:var(--bg-main);padding:20px;border-radius:10px;border:1px solid var(--border-color);">\
             <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:6px;color:#1e293b;">2. Principal’s Address & Body Content</h3>\
             <p style="font-size:0.83rem;color:#64748b;margin-bottom:14px;">Leave an empty blank line between paragraphs. URLs automatically turn into clickable links.</p>\
             <div class="form-group-dash">\
@@ -63,30 +62,29 @@ window.AdminModules.message = {
           </div>\
 \
           <!-- Section 3: Important Highlight Box -->\
-          <div style="background:#fffbeb;padding:20px;border-radius:10px;border:1px solid #fef3c7;">\
-            <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:6px;color:#92400e;">3. Important Highlight Note (Displayed Below Principal Portrait)</h3>\
-            <p style="font-size:0.83rem;color:#b45309;margin-bottom:14px;">Short official notice or key takeaway from the leadership.</p>\
+          <div style="background:var(--accent-soft);padding:20px;border-radius:10px;border:1px solid var(--accent);">\
+            <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:6px;color:var(--primary-hover);">3. Important Highlight Note (Displayed Below Principal Portrait)</h3>\
+            <p style="font-size:0.83rem;color:var(--text-secondary);margin-bottom:14px;">Short official notice or key takeaway from the leadership.</p>\
             <div class="form-row">\
               <div class="form-group-dash">\
-                <label for="pm-imp-title" style="color:#78350f;">Highlight Heading</label>\
+                <label for="pm-imp-title">Highlight Heading</label>\
                 <input type="text" id="pm-imp-title" value="' + (msg.importantTitle || 'Principal FAC · Dr. Bandari Sampath Kumar').replace(/"/g, '&quot;') + '" placeholder="e.g. Principal Important Message" />\
               </div>\
             </div>\
             <div class="form-group-dash">\
-              <label for="pm-imp-text" style="color:#78350f;">Highlight Description</label>\
-              <textarea id="pm-imp-text" rows="3" style="width:100%;padding:10px 12px;border:1.5px solid #fde68a;border-radius:8px;font-size:0.9rem;" placeholder="e.g. Admissions for Classes VI to XII are conducted through the state CGG entrance portal...">' + (msg.importantText || '') + '</textarea>\
+              <label for="pm-imp-text">Highlight Description</label>\
+              <textarea id="pm-imp-text" rows="3" style="width:100%;padding:10px 12px;border:1px solid var(--border-color);border-radius:8px;font-size:0.9rem;" placeholder="e.g. Admissions for Classes VI to XII are conducted through the state CGG entrance portal...">' + (msg.importantText || '') + '</textarea>\
             </div>\
           </div>\
 \
           <!-- Section 4: Press Clipping / Attachment Image -->\
-          <div style="background:#f8fafc;padding:20px;border-radius:10px;border:1px solid #e2e8f0;">\
+            <div style="background:var(--bg-main);padding:20px;border-radius:10px;border:1px solid var(--border-color);">\
             <h3 style="font-size:1.05rem;font-weight:600;margin-bottom:6px;color:#1e293b;">4. Press Clipping / Event Media (Optional)</h3>\
             <p style="font-size:0.83rem;color:#64748b;margin-bottom:14px;">Displays on the right side of the Principal row on the homepage.</p>\
             <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;">\
               <div style="flex:1;min-width:260px;">\
                 <div class="upload-zone" id="pm-dropzone" style="' + (currentImg ? 'display:none;' : '') + '">\
                   <input type="file" id="pm-file-input" accept="image/*" style="display:none;" />\
-                  <div style="font-size:2rem;margin-bottom:8px;">📰</div>\
                   <div style="font-weight:600;color:#1e293b;">Click to upload press clipping / photograph</div>\
                   <div style="font-size:0.8rem;color:#64748b;">Supports JPG, PNG, WebP (up to 5MB)</div>\
                 </div>\
@@ -113,7 +111,7 @@ window.AdminModules.message = {
         <!-- Save Button Bar -->\
         <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid #e2e8f0;">\
           <button type="submit" id="save-pm-btn" class="btn btn-primary-dash" style="padding:12px 28px;font-size:1rem;">\
-            💾 Save & Publish Principal’s Message\
+            Save &amp; Publish Principal’s Message\
           </button>\
         </div>\
       </form>';
@@ -157,7 +155,7 @@ window.AdminModules.message = {
 
       if (window.AdminCropper && typeof window.AdminCropper.crop === 'function') {
         var cropped = await window.AdminCropper.crop(file, {
-          title: '✂️ Crop Press / Message Photo',
+          title: 'Crop Press / Message Photo',
           defaultAspect: 'free'
         });
         if (!cropped) {
@@ -177,7 +175,7 @@ window.AdminModules.message = {
 
       try {
         saveBtn.disabled = true;
-        saveBtn.textContent = '⏳ Uploading media...';
+        saveBtn.textContent = 'Uploading media...';
         var res = await window.AdminAPI.uploadImage(file, 'general');
         if (res && res.url) {
           hiddenUrl.value = res.url;
@@ -187,7 +185,7 @@ window.AdminModules.message = {
         window.AdminAPI.showToast('Upload failed: ' + err.message, 'error');
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = '💾 Save & Publish Principal’s Message';
+        saveBtn.textContent = 'Save & Publish Principal’s Message';
       }
     }
 
@@ -206,7 +204,7 @@ window.AdminModules.message = {
       form.onsubmit = async function(e) {
         e.preventDefault();
         saveBtn.disabled = true;
-        saveBtn.textContent = '⏳ Saving...';
+        saveBtn.textContent = 'Saving...';
 
         var payload = {
           title: document.getElementById('pm-title').value.trim(),
@@ -234,7 +232,7 @@ window.AdminModules.message = {
           window.AdminAPI.showToast('Error saving: ' + err.message, 'error');
         } finally {
           saveBtn.disabled = false;
-          saveBtn.textContent = '💾 Save & Publish Principal’s Message';
+          saveBtn.textContent = 'Save & Publish Principal’s Message';
         }
       };
     }

@@ -52,6 +52,7 @@ window.AdminAuth = {
       errorEl.textContent = '';
       try {
         var data = await self.login(email, password);
+        document.getElementById('admin-password').value = '';
         if (data && data.success) {
           self.showDashboard();
           window.AdminApp && window.AdminApp.navigate('dashboard');
@@ -63,7 +64,7 @@ window.AdminAuth = {
         errorEl.textContent = 'Connection error. Please try again.';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Sign In';
+        btn.textContent = 'Sign In to Dashboard';
         if (spinner) spinner.style.display = 'none';
       }
     });

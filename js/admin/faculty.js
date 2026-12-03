@@ -22,13 +22,13 @@ window.AdminModules.faculty = {
 
   getCategoryBadge: function(cat) {
     if (cat === 'guest') {
-      return '<span class="badge" style="background:#fef3c7;color:#92400e;font-size:0.75rem;padding:2px 8px;font-weight:700;">🎓 HBT / Guest</span>';
+      return '<span class="badge" style="background:var(--accent-soft);color:var(--primary-hover);font-size:0.75rem;padding:2px 8px;font-weight:700;">HBT / Guest</span>';
     } else if (cat === 'vocational') {
-      return '<span class="badge" style="background:#ede9fe;color:#6d28d9;font-size:0.75rem;padding:2px 8px;font-weight:700;">🛠️ Vocational</span>';
+      return '<span class="badge" style="background:var(--bg-main);color:var(--primary);font-size:0.75rem;padding:2px 8px;font-weight:700;">Vocational</span>';
     } else if (cat === 'support') {
-      return '<span class="badge" style="background:#f1f5f9;color:#475569;font-size:0.75rem;padding:2px 8px;font-weight:700;">🏛️ Support Staff</span>';
+      return '<span class="badge" style="background:#f1f5f9;color:#475569;font-size:0.75rem;padding:2px 8px;font-weight:700;">Support Staff</span>';
     }
-    return '<span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:0.75rem;padding:2px 8px;font-weight:700;">👨‍🏫 Regular Teaching</span>';
+    return '<span class="badge" style="background:var(--info-light);color:var(--primary);font-size:0.75rem;padding:2px 8px;font-weight:700;">Regular Teaching</span>';
   },
 
   render: async function() {
@@ -36,7 +36,7 @@ window.AdminModules.faculty = {
     view.innerHTML = '\
       <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">\
         <div>\
-          <h1>👨‍🏫 Faculty & Staff Manager</h1>\
+          <h1>Faculty &amp; Staff Manager</h1>\
           <p>Manage teaching staff, guest faculty, vocational trainers, and support staff with designations and photos.</p>\
         </div>\
         <button id="add-faculty-btn" class="btn btn-primary-dash">\
@@ -47,10 +47,10 @@ window.AdminModules.faculty = {
       <!-- Category Filter Pills -->\
       <div class="faculty-admin-filters" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">\
         <button type="button" class="btn btn-sm btn-secondary cat-filter-btn active" data-cat="all" onclick="window.AdminModules.faculty.filterCategory(\'all\')">All Staff (<span id="cat-count-all">0</span>)</button>\
-        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="teaching" onclick="window.AdminModules.faculty.filterCategory(\'teaching\')">👨‍🏫 Regular Teaching (<span id="cat-count-teaching">0</span>)</button>\
-        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="guest" onclick="window.AdminModules.faculty.filterCategory(\'guest\')">🎓 HBT / Guest (<span id="cat-count-guest">0</span>)</button>\
-        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="vocational" onclick="window.AdminModules.faculty.filterCategory(\'vocational\')">🛠️ Vocational (<span id="cat-count-vocational">0</span>)</button>\
-        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="support" onclick="window.AdminModules.faculty.filterCategory(\'support\')">🏛️ Support Staff (<span id="cat-count-support">0</span>)</button>\
+        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="teaching" onclick="window.AdminModules.faculty.filterCategory(\'teaching\')">Regular Teaching (<span id="cat-count-teaching">0</span>)</button>\
+        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="guest" onclick="window.AdminModules.faculty.filterCategory(\'guest\')">HBT / Guest (<span id="cat-count-guest">0</span>)</button>\
+        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="vocational" onclick="window.AdminModules.faculty.filterCategory(\'vocational\')">Vocational (<span id="cat-count-vocational">0</span>)</button>\
+        <button type="button" class="btn btn-sm btn-secondary cat-filter-btn" data-cat="support" onclick="window.AdminModules.faculty.filterCategory(\'support\')">Support Staff (<span id="cat-count-support">0</span>)</button>\
       </div>\
       \
       <div class="card">\
@@ -155,7 +155,7 @@ window.AdminModules.faculty = {
           <td>\
             <div style="display:flex;align-items:center;gap:12px;">\
               <div style="width:40px;height:40px;border-radius:50%;background:#e2e8f0;overflow:hidden;flex-shrink:0;border:1.5px solid var(--border-color);display:flex;align-items:center;justify-content:center;">\
-                ' + (f.photo_url ? '<img src="' + f.photo_url + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'/images/telangana-emblem-trimmed.svg\'">' : '<span style="font-size:1.2rem;">👤</span>') + '\
+                ' + (f.photo_url ? '<img src="' + f.photo_url + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.src=\'/images/default-avatar.svg\'">' : '<span style="font-size:0.75rem;font-weight:700;">STAFF</span>') + '\
               </div>\
               <div>\
                 <div style="font-weight:700;color:var(--text-primary);">' + (f.name || '') + '</div>\
@@ -175,8 +175,8 @@ window.AdminModules.faculty = {
           </td>\
           <td style="text-align:right;">\
             <div style="display:flex;gap:6px;justify-content:flex-end;">\
-              <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.faculty.editFaculty(\'' + f.id + '\')">✏️ Edit</button>\
-              <button class="btn btn-sm btn-danger" onclick="window.AdminModules.faculty.deleteFaculty(\'' + f.id + '\')">🗑️</button>\
+              <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.faculty.editFaculty(\'' + f.id + '\')">Edit</button>\
+              <button class="btn btn-sm btn-danger" onclick="window.AdminModules.faculty.deleteFaculty(\'' + f.id + '\')">Delete</button>\
             </div>\
           </td>\
         </tr>';
@@ -232,7 +232,6 @@ window.AdminModules.faculty = {
               \
               <div class="upload-zone" id="faculty-dropzone" style="' + (currentPhotoUrl ? 'display:none;' : '') + '">\
                 <input type="file" id="faculty-file-input" accept="image/*" style="display:none;" />\
-                <span class="upload-zone-icon">👤</span>\
                 <div class="upload-zone-text">Upload photo, or <span>Browse</span></div>\
                 <div class="upload-zone-subtext">Passport size or portrait photo (PNG, JPG)</div>\
               </div>\
@@ -259,10 +258,10 @@ window.AdminModules.faculty = {
                   <span>Staff Category / Role *</span>\
                 </label>\
                 <select id="faculty-category" style="width:100%;padding:11px 14px;border:1.5px solid var(--border-color);border-radius:8px;font-size:0.92rem;background:var(--card-bg,#fff);color:var(--text-primary);font-weight:700;cursor:pointer;">\
-                  <option value="teaching"' + (currentCat === 'teaching' ? ' selected' : '') + '>👨‍🏫 Regular Teaching Staff (Principal / PGT / TGT)</option>\
-                  <option value="guest"' + (currentCat === 'guest' ? ' selected' : '') + '>🎓 HBT / Guest Faculty</option>\
-                  <option value="vocational"' + (currentCat === 'vocational' ? ' selected' : '') + '>🛠️ Vocational Trainers</option>\
-                  <option value="support"' + (currentCat === 'support' ? ' selected' : '') + '>🏛️ Support Staff</option>\
+                  <option value="teaching"' + (currentCat === 'teaching' ? ' selected' : '') + '>Regular Teaching Staff (Principal / PGT / TGT)</option>\
+                  <option value="guest"' + (currentCat === 'guest' ? ' selected' : '') + '>HBT / Guest Faculty</option>\
+                  <option value="vocational"' + (currentCat === 'vocational' ? ' selected' : '') + '>Vocational Trainers</option>\
+                  <option value="support"' + (currentCat === 'support' ? ' selected' : '') + '>Support Staff</option>\
                 </select>\
                 <div id="faculty-category-hint" style="margin-top:6px;font-size:0.8rem;color:var(--primary);font-weight:600;"></div>\
               </div>\
@@ -275,8 +274,10 @@ window.AdminModules.faculty = {
               </div>\
               <div class="form-group-dash">\
                 <label for="faculty-designation">Designation *</label>\
-                <input type="text" id="faculty-designation" list="designation-suggestions" required value="' + (item?.designation || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Principal FAC / PGT Mathematics" />\
-                <datalist id="designation-suggestions"></datalist>\
+                <select id="faculty-designation" required></select>\
+                <div id="faculty-designation-custom-wrap" style="display:none;margin-top:8px;">\
+                  <input type="text" id="faculty-designation-custom" placeholder="Type custom designation..." />\
+                </div>\
               </div>\
             </div>\
             \
@@ -333,34 +334,64 @@ window.AdminModules.faculty = {
     document.getElementById('close-faculty-modal-btn').onclick = closeModal;
     document.getElementById('cancel-faculty-modal-btn').onclick = closeModal;
 
-    // Category suggestions & hint handler
+    // Category suggestions & designation dropdown handler
     var catSelect = document.getElementById('faculty-category');
     var catHint = document.getElementById('faculty-category-hint');
-    var datalist = document.getElementById('designation-suggestions');
+    var desigSelect = document.getElementById('faculty-designation');
+    var customWrap = document.getElementById('faculty-designation-custom-wrap');
+    var customInput = document.getElementById('faculty-designation-custom');
+    var initialDesig = (item && item.designation ? String(item.designation).trim() : '');
 
-    var updateCategoryDetails = function() {
+    var syncCustomVisibility = function(focusInput) {
+      if (desigSelect.value === '__other__') {
+        customWrap.style.display = 'block';
+        customInput.required = true;
+        if (focusInput) customInput.focus();
+      } else {
+        customWrap.style.display = 'none';
+        customInput.required = false;
+      }
+    };
+
+    var updateCategoryDetails = function(isInit) {
       var selected = catSelect.value;
       var suggestions = [];
       if (selected === 'guest') {
-        catHint.textContent = '🎓 Displays under "HBT / Guest Faculty" subgroup on the main website.';
+        catHint.textContent = 'Displays under "HBT / Guest Faculty" subgroup on the main website.';
         suggestions = ['HBT PGT', 'HBT TGT', 'Guest Faculty', 'Guest Lecturer', 'Honorarium Based Teacher'];
       } else if (selected === 'vocational') {
-        catHint.textContent = '🛠️ Displays under "Vocational Trainers" subgroup on the main website.';
+        catHint.textContent = 'Displays under "Vocational Trainers" subgroup on the main website.';
         suggestions = ['Vocational Trainer - Retail', 'Vocational Trainer - Healthcare', 'Vocational Trainer - Media & Entertainment', 'Vocational Trainer - IT/ITes', 'Vocational Trainer'];
       } else if (selected === 'support') {
-        catHint.textContent = '🏛️ Displays under "Support Staff" subgroup on the main website.';
+        catHint.textContent = 'Displays under "Support Staff" subgroup on the main website.';
         suggestions = ['Physical Director (PD)', 'Computer Operator', 'Junior Assistant', 'Office Subordinate', 'Record Assistant', 'Lab Assistant', 'Night Watchman', 'Office Attender'];
       } else {
-        catHint.textContent = '👨‍🏫 Displays in the primary "Our Faculty & Teaching Staff" grid.';
+        catHint.textContent = 'Displays in the primary "Faculty Directory" grid.';
         suggestions = ['Principal FAC', 'Vice Principal', 'PGT Mathematics', 'PGT Physics', 'PGT Chemistry', 'PGT Botany', 'PGT Zoology', 'PGT Civics', 'PGT Economics', 'PGT Commerce', 'PGT English', 'PGT Telugu', 'TGT Mathematics', 'TGT Science', 'TGT Social Studies', 'TGT English', 'TGT Telugu', 'TGT Hindi'];
       }
-      datalist.innerHTML = suggestions.map(function(s) {
-        return '<option value="' + s + '">';
-      }).join('');
+
+      var optionsHtml = '<option value="">Select designation...</option>' +
+        suggestions.map(function(s) {
+          return '<option value="' + s.replace(/"/g, '&quot;') + '">' + s + '</option>';
+        }).join('') +
+        '<option value="__other__">Other (Type custom designation)</option>';
+      desigSelect.innerHTML = optionsHtml;
+
+      if (isInit && initialDesig) {
+        var matched = suggestions.find(function(s) { return s.toLowerCase() === initialDesig.toLowerCase(); });
+        if (matched) {
+          desigSelect.value = matched;
+        } else {
+          desigSelect.value = '__other__';
+          customInput.value = initialDesig;
+        }
+      }
+      syncCustomVisibility(false);
     };
 
-    catSelect.onchange = updateCategoryDetails;
-    updateCategoryDetails();
+    desigSelect.onchange = function() { syncCustomVisibility(true); };
+    catSelect.onchange = function() { updateCategoryDetails(false); };
+    updateCategoryDetails(true);
 
     // Direct Photo Upload Handling
     var dropzone = document.getElementById('faculty-dropzone');
@@ -437,7 +468,7 @@ window.AdminModules.faculty = {
 
       if (window.AdminCropper && typeof window.AdminCropper.crop === 'function') {
         var cropped = await window.AdminCropper.crop(file, {
-          title: '✂️ Crop Faculty Photo',
+          title: 'Crop Faculty Photo',
           defaultAspect: '1:1'
         });
         if (!cropped) {
@@ -464,7 +495,7 @@ window.AdminModules.faculty = {
         if (res && res.success && res.url) {
           hiddenUrl.value = res.url;
           if (manualInput) manualInput.value = res.url;
-          statusEl.textContent = '✓ Uploaded successfully!';
+          statusEl.textContent = 'Uploaded successfully!';
           statusEl.style.color = 'var(--success)';
           window.AdminAPI.showToast('Faculty photo uploaded to cloud storage', 'success');
         } else {
@@ -484,7 +515,13 @@ window.AdminModules.faculty = {
       e.preventDefault();
       var category = catSelect.value;
       var name = document.getElementById('faculty-name').value.trim();
-      var designation = document.getElementById('faculty-designation').value.trim();
+      var designation = desigSelect.value === '__other__'
+        ? customInput.value.trim()
+        : desigSelect.value.trim();
+      if (!designation) {
+        window.AdminAPI.showToast('Please select or type a designation', 'error');
+        return;
+      }
       var subject = document.getElementById('faculty-subject').value.trim();
       var qualification = document.getElementById('faculty-qualification').value.trim();
       var photo_url = hiddenUrl.value.trim();

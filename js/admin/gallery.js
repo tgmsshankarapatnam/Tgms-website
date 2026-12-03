@@ -11,7 +11,7 @@ window.AdminModules.gallery = {
     view.innerHTML = '\
       <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">\
         <div>\
-          <h1>🖼️ Campus &amp; School Photo Gallery Manager</h1>\
+          <h1>Campus &amp; School Photo Gallery Manager</h1>\
           <p>Upload and organize photos for both the <strong>Campus Gallery</strong> (Buildings, Labs, Facilities) and the <strong>School Photo Gallery</strong> (Activities, Yoga, Celebrations).</p>\
         </div>\
         <button id="add-gallery-btn" class="btn btn-primary-dash">\
@@ -22,16 +22,15 @@ window.AdminModules.gallery = {
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;" id="gallery-categories">\
           <span style="font-size:0.85rem;font-weight:700;color:var(--text-muted);margin-right:4px;">Filter:</span>\
           <button class="btn btn-sm btn-primary-dash" data-cat="">All Photos</button>\
-          <button class="btn btn-sm btn-secondary" data-cat="Campus Gallery">🏫 Campus Gallery</button>\
-          <button class="btn btn-sm btn-secondary" data-cat="School Photo Gallery">📸 School Photo Gallery</button>\
-          <button class="btn btn-sm btn-secondary" data-cat="Achievements">🏆 Achievements</button>\
-          <button class="btn btn-sm btn-secondary" data-cat="Events">🎉 Events</button>\
-          <button class="btn btn-sm btn-secondary" data-cat="Sports">🏃 Sports &amp; Yoga</button>\
+          <button class="btn btn-sm btn-secondary" data-cat="Campus Gallery">Campus Gallery</button>\
+          <button class="btn btn-sm btn-secondary" data-cat="School Photo Gallery">School Photo Gallery</button>\
+          <button class="btn btn-sm btn-secondary" data-cat="Achievements">Achievements</button>\
+          <button class="btn btn-sm btn-secondary" data-cat="Events">Events</button>\
+          <button class="btn btn-sm btn-secondary" data-cat="Sports">Sports &amp; Yoga</button>\
         </div>\
       </div>\
       <div id="gallery-grid-container">\
         <div class="card text-center" style="padding:48px;color:var(--text-muted);">\
-          <div style="font-size:2rem;margin-bottom:8px;">⏳</div>\
           <div>Loading school photo albums...</div>\
         </div>\
       </div>\
@@ -63,7 +62,6 @@ window.AdminModules.gallery = {
     if (!res || !res.data || !res.data.length) {
       container.innerHTML = '\
         <div class="card text-center" style="padding:56px 24px;">\
-          <div style="font-size:3rem;margin-bottom:12px;">📷</div>\
           <h3 style="font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">No photos found in this category</h3>\
           <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:20px;">Click the button below to upload your first campus photo.</p>\
           <button class="btn btn-primary-dash" onclick="window.AdminModules.gallery.showModal()">+ Upload New Photo</button>\
@@ -77,12 +75,12 @@ window.AdminModules.gallery = {
         var cat = item.category || 'School Photo Gallery';
         var isCampus = /campus/i.test(cat) || item.gallery_type === 'campus';
         var isAchieve = /achieve/i.test(cat);
-        var badgeColor = isCampus ? 'background:#0284c7;color:#fff;' : isAchieve ? 'background:#d97706;color:#fff;' : 'background:#7c3aed;color:#fff;';
-        var badgeIcon = isCampus ? '🏫 ' : isAchieve ? '🏆 ' : '📸 ';
+        var badgeColor = isCampus ? 'background:#354B60;color:#fff;' : isAchieve ? 'background:#C5B49A;color:#1E2936;' : 'background:#60788B;color:#fff;';
+        var badgeIcon = '';
         return '\
           <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border-color);transition:transform 0.2s, box-shadow 0.2s;">\
             <div style="position:relative;height:190px;background:#0f172a;overflow:hidden;">\
-              <img src="' + item.image_url + '" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onerror="this.src=\'/images/munagala-campus-background.jpg\'" />\
+              <img src="' + item.image_url + '" style="width:100%;height:100%;object-fit:cover;transition:transform 0.3s;" onerror="this.src=\'/images/default-avatar.svg\'" />\
               <span class="badge ' + (item.is_active ? 'badge-success' : 'badge-danger') + '" style="position:absolute;top:12px;right:12px;box-shadow:0 2px 8px rgba(0,0,0,0.2);">\
                 ' + (item.is_active ? '● Live' : '○ Hidden') + '\
               </span>\
@@ -96,8 +94,8 @@ window.AdminModules.gallery = {
                 <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;line-height:1.45;">' + (item.caption || 'No caption provided.') + '</p>\
               </div>\
               <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--border-light);">\
-                <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.gallery.editItem(\'' + item.id + '\')">✏️ Edit</button>\
-                <button class="btn btn-sm btn-danger" onclick="window.AdminModules.gallery.deleteItem(\'' + item.id + '\')">🗑️ Delete</button>\
+                <button class="btn btn-sm btn-secondary" onclick="window.AdminModules.gallery.editItem(\'' + item.id + '\')">Edit</button>\
+                <button class="btn btn-sm btn-danger" onclick="window.AdminModules.gallery.deleteItem(\'' + item.id + '\')">Delete</button>\
               </div>\
             </div>\
           </div>';
@@ -152,8 +150,7 @@ window.AdminModules.gallery = {
               \
               <div class="upload-zone" id="gallery-dropzone" style="' + (currentImageUrl ? 'display:none;' : '') + '">\
                 <input type="file" id="gallery-file-input" accept="image/*" style="display:none;" />\
-                <span class="upload-zone-icon">☁️</span>\
-                <div class="upload-zone-text">Drag & drop your photo here, or <span>Browse</span></div>\
+                <div class="upload-zone-text">Drag &amp; drop your photo here, or <span>Browse</span></div>\
                 <div class="upload-zone-subtext">Supports JPG, PNG, WebP up to 10MB</div>\
               </div>\
               \
@@ -181,11 +178,11 @@ window.AdminModules.gallery = {
               <div class="form-group-dash">\
                 <label for="gallery-cat">Gallery Section / Category *</label>\
                 <select id="gallery-cat">\
-                  <option value="Campus Gallery"' + (/campus/i.test(item?.category || '') ? ' selected' : '') + '>🏫 Campus Gallery (Campus Grounds, Buildings, Labs, Facilities)</option>\
-                  <option value="School Photo Gallery"' + (!item || /photo|activit/i.test(item?.category || '') ? ' selected' : '') + '>📸 School Photo Gallery (Student Activities, Meetings, Cultural)</option>\
-                  <option value="Achievements"' + (/achieve/i.test(item?.category || '') ? ' selected' : '') + '>🏆 Achievements &amp; Competitions</option>\
-                  <option value="Events"' + (/event/i.test(item?.category || '') ? ' selected' : '') + '>🎉 Events &amp; Celebrations</option>\
-                  <option value="Sports"' + (/sport|yoga/i.test(item?.category || '') ? ' selected' : '') + '>🏃 Sports &amp; Yoga</option>\
+                  <option value="Campus Gallery"' + (/campus/i.test(item?.category || '') ? ' selected' : '') + '>Campus Gallery (Campus Grounds, Buildings, Labs, Facilities)</option>\
+                  <option value="School Photo Gallery"' + (!item || /photo|activit/i.test(item?.category || '') ? ' selected' : '') + '>School Photo Gallery (Student Activities, Meetings, Cultural)</option>\
+                  <option value="Achievements"' + (/achieve/i.test(item?.category || '') ? ' selected' : '') + '>Achievements &amp; Competitions</option>\
+                  <option value="Events"' + (/event/i.test(item?.category || '') ? ' selected' : '') + '>Events &amp; Celebrations</option>\
+                  <option value="Sports"' + (/sport|yoga/i.test(item?.category || '') ? ' selected' : '') + '>Sports &amp; Yoga</option>\
                 </select>\
               </div>\
               <div class="form-group-dash" style="display:flex;align-items:center;gap:10px;margin-top:28px;">\
@@ -289,7 +286,7 @@ window.AdminModules.gallery = {
 
       if (window.AdminCropper && typeof window.AdminCropper.crop === 'function') {
         var cropped = await window.AdminCropper.crop(file, {
-          title: '✂️ Crop Gallery Photo',
+          title: 'Crop Gallery Photo',
           defaultAspect: '16:9'
         });
         if (!cropped) {
@@ -318,7 +315,7 @@ window.AdminModules.gallery = {
         if (res && res.success && res.url) {
           hiddenUrl.value = res.url;
           if (manualInput) manualInput.value = res.url;
-          statusEl.textContent = '✓ Uploaded successfully!';
+          statusEl.textContent = 'Uploaded successfully!';
           statusEl.style.color = 'var(--success)';
           window.AdminAPI.showToast('Image uploaded to cloud storage', 'success');
         } else {

@@ -24,7 +24,7 @@
         var fileName = file.name || 'image.jpg';
         var fileType = file.type || 'image/jpeg';
         var defaultAspect = options.defaultAspect || 'free';
-        var title = options.title || '✂️ Crop & Adjust Photo';
+        var title = options.title || 'Crop & Adjust Photo';
 
         var reader = new FileReader();
         reader.onerror = function() {
@@ -70,7 +70,7 @@
             <div class="cropper-toolbar-group">\
               <div class="cropper-toolbar-label">\
                 <span>Aspect Ratio Presets</span>\
-                <span id="cropper-aspect-label" style="text-transform:none;color:#0f766e;font-weight:700;"></span>\
+                <span id="cropper-aspect-label" style="text-transform:none;color:#354B60;font-weight:700;"></span>\
               </div>\
               <div class="cropper-pills" id="cropper-aspect-pills">\
                 <button type="button" class="cropper-pill-btn" data-ratio="free">Free / Custom</button>\

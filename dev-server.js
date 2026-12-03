@@ -1,10 +1,10 @@
-// dev-server.js — Local development server for TGMS Somaram
+// dev-server.js — Local development server for Tgmsshankarapatnam
 // Serves static files and executes Vercel Serverless Functions in api/
 
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,7 +41,10 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
   '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8'
+  '.xml': 'application/xml; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.jfif': 'image/jpeg'
 };
 
 const server = http.createServer(async (req, res) => {
@@ -65,8 +68,17 @@ const server = http.createServer(async (req, res) => {
   // Handle API routes
   if (pathname.startsWith('/api/')) {
     let bodyData = '';
-    req.on('data', chunk => { bodyData += chunk; });
+    let tooLarge = false;
+    req.on('data', chunk => {
+      if (tooLarge) return;
+      bodyData += chunk;
+      if (bodyData.length > 15 * 1024 * 1024) {
+        tooLarge = true;
+        res.status(413).json({ error: 'Payload too large' });
+      }
+    });
     req.on('end', async () => {
+      if (tooLarge) return;
       if (bodyData) {
         try {
           req.body = JSON.parse(bodyData);
@@ -97,7 +109,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       try {
-        const module = await import(`file://${apiFile}?t=${Date.now()}`);
+        const module = await import(pathToFileURL(apiFile).href + `?t=${Date.now()}`);
         const handler = module.default;
         if (typeof handler === 'function') {
           await handler(req, res);
@@ -126,10 +138,29 @@ const server = http.createServer(async (req, res) => {
     pathname = '/index.html';
   }
 
-  let filePath = path.join(__dirname, pathname);
+  // Never serve secrets (.env), server source, or anything outside the project root.
+  try {
+    pathname = decodeURIComponent(pathname);
+  } catch {
+    res.writeHead(400);
+    res.end('Bad request');
+    return;
+  }
+  const BLOCKED = /(^|\/)\.|^\/(lib|api|node_modules|scratch|graphify-out)\/|^\/(dev-server\.js|package(-lock)?\.json|supabase_schema\.sql|vercel\.json|README\.md)$/i;
+  let filePath = path.resolve(__dirname, '.' + pathname);
+  if (!filePath.startsWith(__dirname) || BLOCKED.test(pathname)) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not found');
+    return;
+  }
 
-  // Fallback to index.html for root client routes
+  // Fallback to index.html for client routes, but 404 for missing assets
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    if (path.extname(pathname)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
     filePath = path.join(__dirname, 'index.html');
   }
 
@@ -152,7 +183,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`\n======================================================`);
-  console.log(`🚀 TGMS Somaram Website & Admin Portal is running!`);
+  console.log(`Tgmsshankarapatnam Website & Admin Portal is running!`);
   console.log(`🔗 Website:      http://localhost:${PORT}/`);
   console.log(`🔐 Admin Portal: http://localhost:${PORT}/admin`);
   console.log(`======================================================\n`);

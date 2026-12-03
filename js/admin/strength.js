@@ -11,17 +11,17 @@ window.AdminModules.strength = {
       <div class="section-header">\
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">\
           <div>\
-            <h1>📈 Student Enrolment & School Strength</h1>\
+            <h1>Student Enrolment &amp; School Strength</h1>\
             <p>Manage student numbers for Classes VI–X and Junior College. Changes reflect live on the Students tab.</p>\
           </div>\
-          <button type="button" id="strength-save-btn" class="btn btn-primary-dash">💾 Save Strength Changes</button>\
+          <button type="button" id="strength-save-btn" class="btn btn-primary-dash">Save Strength Changes</button>\
         </div>\
       </div>\
       <div id="strength-kpi-bar" class="stats-grid" style="margin-bottom:24px;">\
-        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-number" id="kpi-total">...</div><div class="stat-label">Total Enrolment</div></div>\
-        <div class="stat-card"><div class="stat-icon">👦</div><div class="stat-number" id="kpi-boys">...</div><div class="stat-label">Boys Enrolled</div></div>\
-        <div class="stat-card"><div class="stat-icon">👧</div><div class="stat-number" id="kpi-girls">...</div><div class="stat-label">Girls Enrolled</div></div>\
-        <div class="stat-card"><div class="stat-icon">⚖️</div><div class="stat-number" id="kpi-parity">...</div><div class="stat-label">Gender Parity Ratio</div></div>\
+        <div class="stat-card"><div class="stat-number" id="kpi-total">...</div><div class="stat-label">Total Enrolment</div></div>\
+        <div class="stat-card"><div class="stat-number" id="kpi-boys">...</div><div class="stat-label">Boys Enrolled</div></div>\
+        <div class="stat-card"><div class="stat-number" id="kpi-girls">...</div><div class="stat-label">Girls Enrolled</div></div>\
+        <div class="stat-card"><div class="stat-number" id="kpi-parity">...</div><div class="stat-label">Gender Parity Ratio</div></div>\
       </div>\
       <div class="card" id="strength-content" style="padding:24px;">\
         <p class="text-center" style="padding:24px;">Loading student enrolment data...</p>\
@@ -178,7 +178,7 @@ window.AdminModules.strength = {
       var res = await window.AdminAPI.put('/api/admin/strength', { strength: this.data });
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '💾 Save Strength Changes';
+        btn.textContent = 'Save Strength Changes';
       }
 
       if (res && (res.success || res.data)) {
@@ -191,7 +191,7 @@ window.AdminModules.strength = {
     } catch (err) {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '💾 Save Strength Changes';
+        btn.textContent = 'Save Strength Changes';
       }
       window.AdminAPI.showToast('Error saving: ' + err.message, 'error');
     }

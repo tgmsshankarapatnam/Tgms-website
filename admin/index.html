@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Portal | TGMS Somaram</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/admin/css/admin.css?v=2.2.0" />
+  <title>Admin Portal | Tgmsshankarapatnam</title>
+  <link rel="icon" type="image/svg+xml" href="/images/telangana-emblem-trimmed.svg" />
+  <link rel="stylesheet" href="/admin/css/admin.css?v=3.0.0" />
   <link rel="stylesheet" href="/admin/css/cropper.min.css?v=1.6.1" />
   <link rel="stylesheet" href="/admin/css/cropper-modal.css?v=2.2.0" />
 </head>
@@ -16,9 +14,9 @@
   <!-- ===== LOGIN SCREEN ===== -->
   <div id="login-screen">
     <div class="login-card">
-      <img src="/images/telangana-emblem-trimmed.svg" alt="TGMS Emblem" class="login-logo" />
-      <h1 class="login-title">TGMS Somaram — Admin Portal</h1>
-      <p class="login-subtitle">Sign in to manage announcements, gallery, and faculty</p>
+      <img src="/images/telangana-emblem-trimmed.svg" alt="Tgmsshankarapatnam Emblem" class="login-logo" />
+      <h1 class="login-title">Tgmsshankarapatnam — Admin Portal</h1>
+      <p class="login-subtitle">Sign in to manage notices, faculty, gallery, strength, and inquiries</p>
 
       <form id="login-form">
         <div class="form-group">
@@ -26,8 +24,8 @@
           <input
             type="email"
             id="admin-email"
-            value="tgmssomaram.knr@gmail.com"
-            placeholder="tgmssomaram.knr@gmail.com"
+            value="tgmsshankarapatnam.knr@gmail.com"
+            placeholder="tgmsshankarapatnam.knr@gmail.com"
             autocomplete="username"
             required
           />
@@ -38,7 +36,7 @@
           <input
             type="password"
             id="admin-password"
-            placeholder="••••••••"
+            placeholder="Enter password"
             autocomplete="current-password"
             required
           />
@@ -51,10 +49,7 @@
       <div id="login-error" role="alert"></div>
 
       <div class="login-footer">
-        <a href="/" class="login-back-link">
-          <span>←</span>
-          <span>Return to School Website</span>
-        </a>
+        <a href="/" class="login-back-link">Return to School Website</a>
       </div>
     </div>
   </div>
@@ -67,60 +62,64 @@
       <div class="sidebar-brand">
         <img src="/images/telangana-emblem-trimmed.svg" alt="TGMS Emblem" />
         <div class="sidebar-brand-text">
-          <h2>TGMS Somaram</h2>
-          <span>Admin Portal</span>
+          <h2>Tgmsshankarapatnam</h2>
+          <span>Admin Console</span>
         </div>
       </div>
 
       <nav class="sidebar-nav">
         <a data-section="dashboard" class="active">
-          <span class="nav-icon">📊</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>
           <span>Dashboard</span>
         </a>
         <a data-section="notices">
-          <span class="nav-icon">📢</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
           <span>Flash News &amp; Notices</span>
         </a>
         <a data-section="faculty">
-          <span class="nav-icon">👨‍🏫</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
           <span>Faculty Manager</span>
         </a>
         <a data-section="message">
-          <span class="nav-icon">📜</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
           <span>Principal’s Message</span>
         </a>
         <a data-section="gallery">
-          <span class="nav-icon">🖼️</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span>
           <span>Campus &amp; Photo Gallery</span>
         </a>
         <a data-section="strength">
-          <span class="nav-icon">📈</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
           <span>Student Strength</span>
         </a>
-        <a data-section="alumni">
-          <span class="nav-icon">🎓</span>
-          <span>Alumni Stories</span>
+        <a data-section="results">
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+          <span>Board Results</span>
+        </a>
+        <a data-section="resources">
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+          <span>Sections, GOs &amp; Seats</span>
         </a>
         <a data-section="inquiries">
-          <span class="nav-icon">📬</span>
-          <span>Inquiries</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+          <span>Admissions &amp; Feedback</span>
         </a>
         <a data-section="profile">
-          <span class="nav-icon">🏫</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
           <span>School Profile</span>
         </a>
         <a data-section="settings">
-          <span class="nav-icon">⚙️</span>
+          <span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
           <span>Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
         <a href="/" target="_blank" rel="noopener noreferrer" class="sidebar-site-btn">
-          <span>🌐 View Live Website</span>
+          <span>View Live Website</span>
           <span>↗</span>
         </a>
-        <button id="logout-btn" type="button">🚪 Sign Out</button>
+        <button id="logout-btn" type="button">Sign Out</button>
       </div>
     </aside>
 
@@ -128,44 +127,42 @@
     <div class="admin-main">
       <header class="admin-topbar">
         <div style="display:flex;align-items:center;gap:12px;">
-          <button id="sidebar-toggle" type="button" aria-label="Toggle sidebar">☰</button>
-          <span id="topbar-title" style="font-weight:700;color:var(--text-primary);font-size:1.15rem;">Dashboard</span>
+          <button id="sidebar-toggle" type="button" aria-label="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <span id="topbar-title" style="font-weight:700;color:var(--text-primary);font-size:1.1rem;font-family:var(--font-display);">Dashboard</span>
         </div>
         <div class="topbar-right" style="display:flex;align-items:center;gap:14px;">
-          <div class="sync-status-indicator" style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:#059669;font-weight:600;padding:6px 12px;background:#ecfdf5;border-radius:20px;border:1px solid #a7f3d0;">
-            <span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+          <div class="sync-status-indicator" style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--success);font-weight:600;padding:6px 12px;background:var(--success-light);border-radius:20px;">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>
             <span>Live Sync Active</span>
           </div>
-          <a href="/" target="_blank" class="topbar-live-link">
-            <span>View Live Website</span>
-            <span>↗</span>
-          </a>
+          <a href="/" target="_blank" class="topbar-live-link">View Live Website ↗</a>
         </div>
       </header>
 
       <div id="admin-view" class="admin-view"></div>
     </div>
 
-  </div><!-- /#dashboard-screen -->
+  </div>
 
-  <!-- Toast container -->
   <div class="toast-container" id="toast-container"></div>
 
-  <!-- Admin Scripts with Cache-Buster -->
   <script type="text/javascript" src="/js/admin/cropper.min.js?v=1.6.1"></script>
   <script type="text/javascript" src="/js/admin/image-cropper-modal.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/api.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/auth.js?v=2.1.0"></script>
-  <script type="text/javascript" src="/js/admin/dashboard.js?v=2.1.0"></script>
-  <script type="text/javascript" src="/js/admin/notices.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/faculty.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/message.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/gallery.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/strength.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/alumni.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/inquiries.js?v=2.2.0"></script>
-  <script type="text/javascript" src="/js/admin/profile.js?v=2.1.0"></script>
-  <script type="text/javascript" src="/js/admin/settings.js?v=2.1.0"></script>
-  <script type="text/javascript" src="/js/admin/app.js?v=2.1.0"></script>
+  <script type="text/javascript" src="/js/admin/api.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/auth.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/dashboard.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/notices.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/faculty.js?v=3.0.1"></script>
+  <script type="text/javascript" src="/js/admin/message.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/gallery.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/strength.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/results.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/resources.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/inquiries.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/profile.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/settings.js?v=3.0.0"></script>
+  <script type="text/javascript" src="/js/admin/app.js?v=3.0.0"></script>
 </body>
 </html>

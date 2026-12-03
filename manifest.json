@@ -1,10 +1,10 @@
 {
-  "name": "Telangana Model School & Junior College, Somaram",
-  "short_name": "TGMS Somaram",
+  "name": "Tgmsshankarapatnam | Telangana Model School & Junior College",
+  "short_name": "Tgmsshankarapatnam",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#15543e",
+  "background_color": "#F2F0EA",
+  "theme_color": "#354B60",
   "icons": [
     {
       "src": "images/telangana-emblem-trimmed.svg",

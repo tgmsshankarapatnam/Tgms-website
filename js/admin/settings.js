@@ -1,18 +1,16 @@
-// settings.js — Admin Settings & Credentials
-// Depends on api.js
-
+// settings.js — Admin Settings & Credentials for Tgmsshankarapatnam
 window.AdminModules = window.AdminModules || {};
 window.AdminModules.settings = {
   render: async function() {
     var view = document.getElementById('admin-view');
     view.innerHTML = '\
       <div class="section-header">\
-        <h1>⚙️ Admin Settings & Security</h1>\
-        <p>Manage administrative credentials, check database status, and review deployment notes.</p>\
+        <h1>Admin Settings &amp; Security</h1>\
+        <p>Manage administrative credentials and verify system connectivity.</p>\
       </div>\
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="dashboard-grid">\
         <div class="card">\
-          <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:16px;">Change Admin Password</h3>\
+          <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;">Change Admin Password</h3>\
           <form id="password-form">\
             <div class="form-group-dash">\
               <label for="current-pwd">Current Password *</label>\
@@ -31,24 +29,20 @@ window.AdminModules.settings = {
           <div id="pwd-msg" style="margin-top:14px;font-size:0.85rem;"></div>\
         </div>\
         <div class="card">\
-          <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:16px;">System & Database Status</h3>\
-          <div style="display:flex;flex-direction:column;gap:14px;">\
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border-radius:8px;">\
+          <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:16px;">System &amp; Database Status</h3>\
+          <div style="display:flex;flex-direction:column;gap:12px;">\
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-main);border-radius:8px;">\
               <span>Supabase Database</span>\
-              <span class="badge badge-success" id="db-status-badge">Connected</span>\
+              <span class="badge badge-success">Connected</span>\
             </div>\
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border-radius:8px;">\
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-main);border-radius:8px;">\
               <span>Admin Email</span>\
-              <span style="font-weight:600;font-size:0.85rem;color:#334155;">tgmssomaram.knr@gmail.com</span>\
+              <span style="font-weight:600;font-size:0.85rem;">tgmsshankarapatnam.knr@gmail.com</span>\
             </div>\
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border-radius:8px;">\
-              <span>Hosting Platform</span>\
-              <span class="badge badge-info">Vercel Edge</span>\
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-main);border-radius:8px;">\
+              <span>Profile Key</span>\
+              <span style="font-family:var(--font-mono);font-size:0.78rem;">tgms_profile_tgmsshankarapatnam</span>\
             </div>\
-          </div>\
-          <div style="margin-top:20px;padding:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:0.85rem;color:#92400e;line-height:1.5;">\
-            <strong>📌 Notice on Environment Variables:</strong><br>\
-            If your deployment uses Vercel environment variables for <code>ADMIN_PASSWORD</code>, updating the password here will update the database, but also ensure you update <code>ADMIN_PASSWORD</code> in your Vercel Dashboard for consistency.\
           </div>\
         </div>\
       </div>';
@@ -62,7 +56,7 @@ window.AdminModules.settings = {
       var btn = document.getElementById('change-pwd-btn');
 
       if (new_password !== confirm_password) {
-        msgEl.innerHTML = '<span style="color:#ef4444;">Passwords do not match.</span>';
+        msgEl.innerHTML = '<span style="color:var(--danger);">Passwords do not match.</span>';
         return;
       }
 
@@ -81,14 +75,13 @@ window.AdminModules.settings = {
 
       if (res && res.success) {
         window.AdminAPI.showToast('Password updated successfully', 'success');
-        msgEl.innerHTML = '<span style="color:#15803d;">' + (res.message || 'Password updated.') + '</span>';
+        msgEl.innerHTML = '<span style="color:var(--success);">' + (res.message || 'Password updated.') + '</span>';
         document.getElementById('password-form').reset();
       } else {
         var err = res?.error || 'Failed to update password';
         window.AdminAPI.showToast(err, 'error');
-        msgEl.innerHTML = '<span style="color:#ef4444;">' + err + '</span>';
+        msgEl.innerHTML = '<span style="color:var(--danger);">' + err + '</span>';
       }
     };
   }
 };
-

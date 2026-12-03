@@ -1,7 +1,19 @@
 // api.js — Global API helper (window.AdminAPI)
 // Plain script, no import/export. Loaded first.
 
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+window.escapeHtml = escapeHtml;
+
 window.AdminAPI = {
+  esc: escapeHtml,
+
   async get(path, params) {
     params = params || {};
     var url = new URL(path, window.location.origin);
@@ -13,7 +25,7 @@ window.AdminAPI = {
       window.AdminAuth && window.AdminAuth.showLoginScreen();
       return null;
     }
-    return r.json();
+    return window.AdminAPI._parse(r);
   },
 
   async post(path, body) {
@@ -23,7 +35,7 @@ window.AdminAPI = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-    return r.json();
+    return window.AdminAPI._parse(r, path);
   },
 
   async put(path, body) {
@@ -33,7 +45,7 @@ window.AdminAPI = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-    return r.json();
+    return window.AdminAPI._parse(r, path);
   },
 
   async del(path, body) {
@@ -44,7 +56,22 @@ window.AdminAPI = {
     };
     if (body !== undefined) opts.body = JSON.stringify(body);
     var r = await fetch(path, opts);
-    return r.json();
+    return window.AdminAPI._parse(r, path);
+  },
+
+  // Parse a fetch Response safely: session expiry sends the user back to login,
+  // and non-JSON error pages (e.g. 413/500 from the host) become { error }.
+  async _parse(r, path) {
+    if (r.status === 401 && !/\/login$/.test(path || '')) {
+      window.AdminAuth && window.AdminAuth.showLoginScreen();
+      window.AdminAPI.showToast('Session expired. Please sign in again.', 'error');
+    }
+    var text = await r.text();
+    try {
+      return text ? JSON.parse(text) : {};
+    } catch (e) {
+      return { error: r.ok ? 'Unexpected server response' : ('Request failed (' + r.status + ')') };
+    }
   },
 
   async uploadImage(file, folder) {

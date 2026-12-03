@@ -1,21 +1,20 @@
 {
   "principal": {
-    "name": "Dr.Bandari Sampath Kumar",
-    "email": "tgmssomaram.knr@gmail.com",
-    "phone": "08727-285222",
-    "designation": "Principal FAC",
-    "qualification": "Phd in chemistry, B.Ed."
+    "name": "Dr. Bandari Sampath Kumar",
+    "qualification": "Ph.D. in Chemistry, B.Ed.",
+    "email": "tgmsshankarapatnam@gmail.com",
+    "phone": "08727-285222"
   },
-  "address": "Somaram (Village), Saidapur Mandal, Karimnagar District, Telangana – 505490",
+  "address": "Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490",
   "faculty": [
     [
-      "Dr.Bandari Sampath Kumar",
+      "Dr. Bandari Sampath Kumar",
       "Principal FAC / Chemistry",
-      "Phd in chemistry, B.Ed."
+      "Ph.D. in Chemistry, B.Ed."
     ],
     [
-      "B.Kumar",
-      "Vice principal / Botany",
+      "B. Kumar",
+      "Vice Principal / Botany",
       "M.Sc., B.Ed."
     ],
     [
@@ -32,46 +31,160 @@
   "guest": [],
   "vocational": [],
   "support": [],
-  "gallery": [],
-  "mapUrl": "https://www.google.com/maps/place/ts+model+school/@18.2498415,79.3079699,317m/data=!3m1!1e3!4m6!3m5!1s0x3bcccc3eea908e6f:0x975da503039b7792!8m2!3d18.2502128!4d79.3085728!16s%2Fg%2F11fzt5vb17?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+  "gallery": [
+    {
+      "src": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/gallery/1796306369731-chatgpt-image-sep-5--2026--06_57_08-pm.png",
+      "title": "waefwe",
+      "te": "waefwe",
+      "category": "Events",
+      "gallery_type": "school"
+    },
+    {
+      "src": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/gallery/1796306359838-chatgpt-image-sep-5--2026--06_57_08-pm.png",
+      "title": "waefwe",
+      "te": "waefwe",
+      "category": "Campus Gallery",
+      "gallery_type": "campus"
+    },
+    {
+      "src": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/gallery/1796306348922-whatsapp-image-2026-11-27-at-4.13.35-pm.jpeg",
+      "title": "rtgre",
+      "te": "rtgre",
+      "category": "School Photo Gallery",
+      "gallery_type": "school"
+    }
+  ],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=Telangana+Model+School+Shankarapatnam+Karimnagar+Telangana",
   "coordinates": {
-    "lat": 18.2502128,
-    "lng": 79.3085728
+    "lat": 18.3016,
+    "lng": 79.3385
   },
-  "notices": [],
+  "notices": [
+    {
+      "id": "shk-welcome-notice-1",
+      "title": "Admissions Inquiry Open for Classes VI–X & Intermediate (MPC, BiPC, CEC, ACE) · Academic Year 2026–27",
+      "detail": "Register preliminary admission inquiries online and submit official applications via the Telangana Model Schools CGG Portal. Textbooks, uniforms, and mid-day meals are 100% free.",
+      "category": "admissions",
+      "priority": "high",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "shk-welcome-notice-2",
+      "title": "SSC & Intermediate Board Preparation: Daily Supervised Study Hours & Remedial Mentorship",
+      "detail": "Special evening revision schedules and subject-wise mock tests are active for Classes X, XI, and XII.",
+      "category": "exams",
+      "priority": "normal",
+      "date": "2026-11-28"
+    }
+  ],
   "downloads": [],
+  "facilities": [
+    {
+      "title": "Physical & Biological Science Labs",
+      "text": "Dedicated experiment stations for Physics, Chemistry, Botany, and Zoology with guided practical schedules for SSC and Intermediate students.",
+      "photo": ""
+    },
+    {
+      "title": "Digital Classrooms & Computer Lab",
+      "text": "Interactive audiovisual projection rooms and networked computer workstations supporting IT literacy and vocational skill development.",
+      "photo": ""
+    },
+    {
+      "title": "Institutional Library & Reading Room",
+      "text": "2,000+ academic textbooks, competitive exam reference guides (NEET, JEE, EAPCET), Telugu & English periodicals.",
+      "photo": ""
+    },
+    {
+      "title": "Sports Ground & Yoga Courtyard",
+      "text": "Structured physical training, athletics, volleyball, and daily morning wellness & yoga sessions led by the Physical Director.",
+      "photo": ""
+    }
+  ],
+  "cocurricular": [],
+  "extracurricular": [],
+  "innovation": [],
+  "govtOrders": [],
+  "homeBannerLinks": [],
   "calendarFeedUrl": "https://calendar.google.com/calendar/ical/9b6bd89b931449c6dab271ec3d5ec995dbb2a8235139220258a8161a39805386%40group.calendar.google.com/public/basic.ics",
   "udiseCode": "36131100206",
   "collegeCode": "15124",
-  "showAdmissionSeats": false,
-  "settings": {
-    "schoolTitle": "Telangana Model School & Junior College, Somaram",
-    "teluguTitle": "తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, సోమారం",
-    "authority": "School Education Department, Govt. of Telangana",
-    "welcomeTitle": "Welcome to TGMS Somaram",
-    "welcomeDescription": "A place to learn, explore and grow. Discover school information, educational resources and opportunities to connect with our learning community.",
-    "gradientStart": "#fff0df",
-    "gradientEnd": "#ff983f",
-    "youtubeUrl": ""
+  "showAdmissionSeats": true,
+  "seatsConfig": {
+    "college": [
+      [
+        "MPC",
+        40
+      ],
+      [
+        "BiPC",
+        40
+      ],
+      [
+        "CEC",
+        40
+      ],
+      [
+        "ACE",
+        40
+      ]
+    ],
+    "school": [
+      [
+        "Class 6",
+        100
+      ],
+      [
+        "Class 7",
+        100
+      ],
+      [
+        "Class 8",
+        100
+      ],
+      [
+        "Class 9",
+        100
+      ],
+      [
+        "Class 10",
+        100
+      ]
+    ]
   },
-  "flashNews": [],
+  "settings": {
+    "youtubeUrl": "",
+    "schoolTitle": "Tgmsshankarapatnam · Telangana Model School & Junior College",
+    "teluguTitle": "తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం",
+    "welcomeTitle": "Welcome to Tgmsshankarapatnam",
+    "welcomeDescription": ""
+  },
+  "flashNews": [
+    {
+      "id": "shk-welcome-notice-1",
+      "title": "Admissions Inquiry Open for Classes VI–X & Intermediate (MPC, BiPC, CEC, ACE) · Academic Year 2026–27",
+      "detail": "Register preliminary admission inquiries online and submit official applications via the Telangana Model Schools CGG Portal.",
+      "category": "admissions",
+      "priority": "high",
+      "date": "2026-12-01"
+    }
+  ],
   "facultyList": [
     {
       "id": "9a47356c-ef35-4df0-b472-d12bdc574277",
-      "name": "Dr.Bandari Sampath Kumar",
+      "name": "Dr. Bandari Sampath Kumar",
       "category": "teaching",
       "designation": "Principal FAC",
       "subject": "Chemistry",
-      "qualification": "Phd in chemistry, B.Ed.",
+      "qualification": "Ph.D. in Chemistry, B.Ed.",
       "photo_url": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656715779-1.dr-b-sampath-kumar.jpeg",
       "order_index": 0,
       "is_active": true
     },
     {
       "id": "60b5d262-af6e-4961-b65b-5b2d40d146d7",
-      "name": "B.Kumar",
+      "name": "B. Kumar",
       "category": "teaching",
-      "designation": "Vice principal",
+      "designation": "Vice Principal",
       "subject": "Botany",
       "qualification": "M.Sc., B.Ed.",
       "photo_url": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656968120-7.-ch-mahender.jpeg",
@@ -102,10 +215,10 @@
     }
   ],
   "staffPhotos": {
-    "Dr.Bandari Sampath Kumar": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656715779-1.dr-b-sampath-kumar.jpeg",
-    "B.Kumar": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656968120-7.-ch-mahender.jpeg"
+    "Dr. Bandari Sampath Kumar": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656715779-1.dr-b-sampath-kumar.jpeg",
+    "B. Kumar": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656968120-7.-ch-mahender.jpeg"
   },
-  "principalPhoto": "https://xnhwikekashrkjivimdb.supabase.co/storage/v1/object/public/school-media/faculty/1794656715779-1.dr-b-sampath-kumar.jpeg",
+  "principalPhoto": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/faculty/1796306237625-1.png",
   "strength": {
     "year": "2026–27",
     "groups": [
@@ -212,17 +325,47 @@
       ]
     ]
   },
-  "alumni": [],
   "principalPress": {
     "title": "Principal’s Message",
     "teluguTitle": "ప్రిన్సిపాల్ సందేశం",
-    "text": "Welcome to Telangana Model School & Junior College, Somaram. Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.",
-    "teluguText": "",
+    "text": "Welcome to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam). Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.",
+    "teluguText": "శంకరపట్నం తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాలకు స్వాగతం. నాణ్యమైన ఆంగ్ల మాధ్యమ విద్య, నైతిక విలువలు, శాస్త్రీయ దృక్పథాన్ని పెంపొందించడమే మా లక్ష్యం. అత్యాధునిక ప్రయోగశాలలు, డిజిటల్ తరగతులు మరియు రాష్ట్ర ప్రభుత్వ 100% ఉచిత విద్యా సదుపాయాలతో విద్యార్థులను భావి భారత పౌరులుగా తీర్చిదిద్దుతున్నాము.",
     "importantTitle": "Principal FAC · Dr. Bandari Sampath Kumar",
-    "importantText": "100% Free Education & admissions active.",
+    "importantText": "100% Free Education & admissions active for Classes VI–XII.",
     "image": "",
-    "imageAlt": "",
-    "imageCaption": "",
-    "links": []
+    "imageAlt": "Parent–teacher orientation meeting at Tgmsshankarapatnam",
+    "imageCaption": "Principal FAC addressing parents and students on academic goals and campus facilities.",
+    "links": [
+      {
+        "label": "TG Model Schools Official Portal",
+        "url": "https://telanganams.cgg.gov.in/TGMSWEB20/#/"
+      }
+    ]
+  },
+  "campusPhotoUrl": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/campus/1796306239715-avengers-doomsday-3840x2160-17768.jpg",
+  "results": {
+    "title": "Board Examination Results & Academic Milestones",
+    "subtitle": "Consistent pass percentages and competitive readiness across SSC and Intermediate examinations.",
+    "metrics": [
+      {
+        "label": "SSC Pass Track Record",
+        "value": "100%"
+      },
+      {
+        "label": "Intermediate Pass Rate",
+        "value": "95%+"
+      },
+      {
+        "label": "Highest SSC GPA",
+        "value": "9.8 GPA"
+      },
+      {
+        "label": "Competitive Mentorship",
+        "value": "EAPCET / NEET"
+      }
+    ],
+    "methodologyTitle": "Academic Mentorship Methodology",
+    "methodologyText": "Weekly slip tests, supervised evening study hours, remedial support classes, and model Board examination practice papers ensure steady progress for every student at Tgmsshankarapatnam.",
+    "yearWise": []
   }
 }
