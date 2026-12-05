@@ -191,6 +191,11 @@ export default async function handler(req, res) {
         if (!profileValues.gallery && Array.isArray(fallback?.gallery)) profileValues.gallery = fallback.gallery;
         profileValues.showAdmissionSeats = Boolean(profileValues.showAdmissionSeats);
 
+        // Public data: let Vercel's edge cache serve it for a few seconds and
+        // refresh in the background, so visitors don't wait on 7 database
+        // queries every page load. Admin edits show up within ~20 seconds.
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=600');
+
         return res.status(200).json({
           values: {
             [PROFILE_KEY]: JSON.stringify(profileValues)

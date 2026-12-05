@@ -266,8 +266,8 @@
         applyBtn.textContent = '⏳ Processing...';
 
         var canvas = cropperInstance.getCroppedCanvas({
-          maxWidth: 2048,
-          maxHeight: 2048,
+          maxWidth: 1600,
+          maxHeight: 1600,
           fillColor: '#ffffff',
           imageSmoothingEnabled: true,
           imageSmoothingQuality: 'high'
@@ -279,7 +279,10 @@
         }
 
         // Export to Blob
-        var exportType = fileType === 'image/png' ? 'image/png' : 'image/jpeg';
+        // The crop is flattened onto white, so JPEG loses nothing and is ~10x
+        // smaller than PNG for photos (a 2.6 MB PNG becomes ~250 KB).
+        var exportType = 'image/jpeg';
+        fileName = String(fileName).replace(/\.(png|webp|gif|bmp|jpeg|jpg)$/i, '') + '.jpg';
         canvas.toBlob(function(blob) {
           if (!blob) {
             console.warn('AdminCropper: Blob conversion failed, using original file');
@@ -301,7 +304,7 @@
           }
 
           closeCropperModal(croppedFile);
-        }, exportType, 0.92);
+        }, exportType, 0.85);
       };
     }
   };

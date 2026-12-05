@@ -10,7 +10,7 @@
            Details (nested radius math), Visuals, Motion (cubic-bezier).
    ============================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&family=Outfit:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+/* Fonts are loaded from <link> tags in index.html (faster than @import). */
 
 :root {
   --primary: #354B60;
@@ -352,18 +352,11 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-.brand-monogram {
+.brand-logo {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-sm);
-  background: var(--primary);
-  color: var(--accent);
-  border: 1px solid rgba(197, 180, 154, 0.45);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.95rem;
+  object-fit: contain;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 

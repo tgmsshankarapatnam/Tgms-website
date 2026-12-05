@@ -6,6 +6,8 @@
 
 (function () {
   const PROFILE_KEY = 'tgms_profile_tgmsshankarapatnam';
+  const PUBLIC_CACHE_KEY = 'tgms_public_cache';
+  const PUBLIC_CACHE_VERSION = 2;
   const GOOGLE_CALENDAR_ID = '';
   const GOOGLE_CALENDAR_URL = '';
 
@@ -214,14 +216,153 @@
   // the English original so switching back restores it.
   const originalText = new WeakMap();
   const originalAttr = new WeakMap();
-  const TRANSLATABLE_ATTRS = ['placeholder', 'aria-label', 'title'];
+  const TRANSLATABLE_ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+
+  function normPhraseKey(str) {
+    return String(str || '')
+      .replace(/[’‘]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/[–—]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function buildNormalizedLookup(dict) {
+    const map = Object.create(null);
+    Object.keys(dict || {}).forEach(k => {
+      const nk = normPhraseKey(k).toLowerCase();
+      if (!(nk in map)) map[nk] = dict[k];
+    });
+    return map;
+  }
+
+  const normalizedCache = Object.create(null);
+  function exactPhrase(dict, key) {
+    if (!key) return null;
+    if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+    const nk = normPhraseKey(key).toLowerCase();
+    let nmap = normalizedCache[state.lang];
+    if (!nmap) {
+      nmap = buildNormalizedLookup(dict);
+      normalizedCache[state.lang] = nmap;
+    }
+    return Object.prototype.hasOwnProperty.call(nmap, nk) ? nmap[nk] : null;
+  }
 
   function phraseFor(english) {
     if (state.lang === 'en') return null;
     const dict = window.TGMS_PHRASES && window.TGMS_PHRASES[state.lang];
     if (!dict) return null;
-    const key = english.replace(/\s+/g, ' ').trim();
-    return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : null;
+    const key = String(english || '').replace(/\s+/g, ' ').trim();
+    if (!key || !/[A-Za-z]/.test(key)) return null;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(key) || /^https?:\/\//i.test(key) || /^www\./i.test(key)) return null;
+
+    const exact = exactPhrase(dict, key);
+    if (exact) return exact;
+
+    const isTe = state.lang === 'te';
+    let m;
+    if ((m = key.match(/^(\d+)\s+Students?$/i))) {
+      return isTe ? `${m[1]} మంది విద్యార్థులు` : `${m[1]} छात्र`;
+    }
+    if ((m = key.match(/^(\d+)\s+Seats?$/i))) {
+      return isTe ? `${m[1]} సీట్లు` : `${m[1]} सीटें`;
+    }
+    if ((m = key.match(/^All\s*\((\d+)\)$/i))) {
+      return isTe ? `అన్నీ (${m[1]})` : `सभी (${m[1]})`;
+    }
+    if ((m = key.match(/^(\d+)\s+scheduled event\(s\)$/i))) {
+      return isTe ? `${m[1]} షెడ్యూల్ చేసిన కార్యక్రమాలు` : `${m[1]} निर्धारित कार्यक्रम`;
+    }
+    if ((m = key.match(/^(\d+)\s+of\s+(\d+)\s+Model Schools$/i))) {
+      return isTe ? `${m[2]} లో ${m[1]} మోడల్ స్కూల్స్` : `${m[2]} में से ${m[1]} मॉडल स्कूल`;
+    }
+    if ((m = key.match(/^UDISE\+\s+(.+?)\s*·\s*College\s+(.+)$/i))) {
+      return isTe ? `యూడైస్+ ${m[1]} · కళాశాల కోడ్ ${m[2]}` : `यूडाइस+ ${m[1]} · कॉलेज कोड ${m[2]}`;
+    }
+    if ((m = key.match(/^Academic Year\s+(.+?)\s*·\s*UDISE\+\s+(.+)$/i))) {
+      return isTe ? `విద్యా సంవత్సరం ${m[1]} · యూడైస్+ ${m[2]}` : `शैक्षणिक वर्ष ${m[1]} · यूडाइस+ ${m[2]}`;
+    }
+    if ((m = key.match(/^AY\s+(.+)$/i))) {
+      return isTe ? `విద్యా సం. ${m[1]}` : `शैक्षणिक वर्ष ${m[1]}`;
+    }
+    if ((m = key.match(/^Code\s+(.+)$/i))) {
+      return isTe ? `కోడ్ ${m[1]}` : `कोड ${m[1]}`;
+    }
+    if ((m = key.match(/^UDISE\+\s+(.+)$/i))) {
+      return isTe ? `యూడైస్+ ${m[1]}` : `यूडाइस+ ${m[1]}`;
+    }
+    if ((m = key.match(/^Shankarapatnam\s*\/\s*(.+)$/i))) {
+      const head = isTe ? 'శంకరపట్నం' : 'शंकरपट्टनम';
+      const sub = phraseFor(m[1]) || m[1];
+      return `${head} / ${sub}`;
+    }
+    if ((m = key.match(/^©\s*(\d{4})\s+TGMS Shankarapatnam/i))) {
+      return isTe
+        ? `© ${m[1]} టీజీఎంఎస్ శంకరపట్నం · తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం`
+        : `© ${m[1]} टीजीएमएस शंकरपट्टनम · तेलंगाना मॉडल स्कूल एवं जूनियर कॉलेज, शंकरपट्टनम`;
+    }
+    if ((m = key.match(/^Class\s+(\d+)\s*·\s*(.+)$/i))) {
+      const cls = isTe ? `${m[1]}వ తరగతి` : `कक्षा ${m[1]}`;
+      const rest = phraseFor(m[2]) || m[2];
+      return `${cls} · ${rest}`;
+    }
+    if ((m = key.match(/^Class\s+(\d+)$/i))) {
+      return isTe ? `${m[1]}వ తరగతి` : `कक्षा ${m[1]}`;
+    }
+    if ((m = key.match(/^(\d{4})\s+NEET\s*\/\s*AIPMT$/i))) {
+      return isTe ? `${m[1]} నీట్ / ఏఐపీఎంటీ` : `${m[1]} नीट / एआईपीएमटी`;
+    }
+    if ((m = key.match(/^NEET\s+(\d{4})\s+Question Paper(?:\s+Code\s+([A-Za-z0-9-]+))?\s*·\s*(.+)$/i))) {
+      const codePart = m[2] ? (isTe ? ` కోడ్ ${m[2]}` : ` कोड ${m[2]}`) : '';
+      const src = phraseFor(m[3]) || m[3];
+      return isTe ? `నీట్ ${m[1]} ప్రశ్నపత్రం${codePart} · ${src}` : `नीट ${m[1]} प्रश्न पत्र${codePart} · ${src}`;
+    }
+    if ((m = key.match(/^(.+?)\s+Mandal\s*·\s*(.+?)\s+District$/i))) {
+      const mandal = typeof window.tgmsTransliterate === 'function' ? window.tgmsTransliterate(m[1], state.lang) : m[1];
+      const dist = typeof window.tgmsTransliterate === 'function' ? window.tgmsTransliterate(m[2], state.lang) : m[2];
+      return isTe ? `${mandal} మండలం · ${dist} జిల్లా` : `${mandal} मंडल · ${dist} जिला`;
+    }
+    if ((m = key.match(/^Open\s+(.+)$/i))) {
+      const target = phraseFor(m[1]) || m[1];
+      return isTe ? `${target} తెరవండి` : `${target} खोलें`;
+    }
+    if ((m = key.match(/^(.+?)\s+will appear here once published from the Admin Portal\.$/i))) {
+      const head = phraseFor(m[1]) || m[1];
+      return isTe
+        ? `${head} అడ్మిన్ పోర్టల్ నుండి ప్రచురించిన తర్వాత ఇక్కడ కనిపిస్తాయి.`
+        : `${head} एडमिन पोर्टल से प्रकाशित होने के बाद यहां दिखाई देंगे।`;
+    }
+    if ((m = key.match(/^Inquiry saved\.\s*Reference Number:\s*(.+?)\.\s*Official CGG application is separate\.$/i))) {
+      return isTe
+        ? `విచారణ సేవ్ చేయబడింది. రిఫరెన్స్ నంబర్: ${m[1]}. అధికారిక CGG దరఖాస్తు వేరుగా ఉంటుంది.`
+        : `पूछताछ सहेजी गई। संदर्भ संख्या: ${m[1]}। आधिकारिक CGG आवेदन अलग है।`;
+    }
+
+    // Sentence-by-sentence lookup for custom multi-sentence paragraphs
+    const sentences = key.split(/(?<=[.!?])\s+/);
+    if (sentences.length > 1) {
+      let matchedAny = false;
+      const parts = sentences.map(sent => {
+        const hit = exactPhrase(dict, sent);
+        if (hit) { matchedAny = true; return hit; }
+        return typeof window.tgmsTranslateFallback === 'function' ? window.tgmsTranslateFallback(sent, state.lang) : sent;
+      });
+      if (matchedAny) return parts.join(' ');
+    }
+
+    if (typeof window.tgmsTranslateFallback === 'function') {
+      const fb = window.tgmsTranslateFallback(key, state.lang);
+      if (fb && fb !== key) return fb;
+    }
+    return null;
+  }
+
+  function localizedEvent(ev) {
+    if (!ev) return '';
+    if (state.lang === 'te') return ev.eventTe || ev.event || '';
+    if (state.lang === 'hi') return ev.eventHi || ev.event || '';
+    return ev.event || '';
   }
 
   function translateNode(node) {
@@ -270,8 +411,12 @@
         acceptNode(n) {
           if (n.nodeType === 1) {
             const tag = n.tagName;
-            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || n.isContentEditable) return NodeFilter.FILTER_REJECT;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || n.isContentEditable || n.hasAttribute('data-no-translate')) return NodeFilter.FILTER_REJECT;
             return NodeFilter.FILTER_ACCEPT;
+          }
+          const parent = n.parentElement;
+          if (parent && (parent.hasAttribute('data-lang') || parent.hasAttribute('data-scale') || parent.closest('[data-no-translate]'))) {
+            return NodeFilter.FILTER_REJECT;
           }
           return NodeFilter.FILTER_ACCEPT;
         }
@@ -305,6 +450,7 @@
   function applyScaleAndLang() {
     document.documentElement.lang = state.lang;
     document.documentElement.style.setProperty('--text-scale', String(state.scale));
+    document.title = t('pageTitle');
 
     document.querySelectorAll('[data-lang]').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.lang === state.lang));
@@ -327,7 +473,7 @@
         ? (d.settings?.teluguTitle || t('schoolFull'))
         : state.lang === 'hi' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull'));
     }
-    if (udiseEl) udiseEl.textContent = 'UDISE+ ' + (d.udiseCode || '36131201320');
+    if (udiseEl) udiseEl.textContent = (state.lang === 'te' ? 'యూడైస్+ ' : state.lang === 'hi' ? 'यूडाइस+ ' : 'UDISE+ ') + (d.udiseCode || '36131201320');
     if (collegeEl) collegeEl.textContent = (state.lang === 'te' ? 'కోడ్ ' : state.lang === 'hi' ? 'कोड ' : 'Code ') + (d.collegeCode || '35021');
     if (authEl) authEl.textContent = t('authority');
     queueTranslate();
@@ -412,7 +558,7 @@
         menu.hidden = true;
         g.items.forEach(([lbl, id]) => {
           const itemLink = link(lbl, '#' + id);
-          if (id === current) itemLink.style.fontWeight = '700';
+          if (id === current) itemLink.style.fontWeight = '600';
           itemLink.addEventListener('click', () => {
             menu.hidden = true;
             btn.setAttribute('aria-expanded', 'false');
@@ -508,9 +654,9 @@
         <div class="footer-grid">
           <div class="footer-col">
             <h3>${esc(t('schoolOffice'))}</h3>
-            <p style="margin:0 0 8px;font-weight:600;color:#fff;">${esc(d.settings?.schoolTitle || t('schoolFull'))}</p>
+            <p style="margin:0 0 8px;font-weight:600;color:#fff;">${esc(state.lang !== 'en' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull')))}</p>
             <p style="margin:0 0 8px;font-size:0.86rem;">${esc(t('authority'))}</p>
-            <a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">${icon('mapPin')} ${esc(d.address || t('location'))}</a>
+            <a href="${esc(mapHref)}" target="_blank" rel="noopener noreferrer">${icon('mapPin')} ${esc(state.lang !== 'en' ? t('location') : (d.address || t('location')))}</a>
           </div>
           <div class="footer-col">
             <h3>${esc(t('quickLinks'))}</h3>
@@ -603,7 +749,7 @@
             <button type="button" class="btn btn-secondary" id="lb-close" style="padding:6px 12px;">${icon('close')}</button>
           </div>
           <div class="lightbox-stage">
-            <img src="${esc(p.src)}" alt="${esc(p.title || 'School photo')}">
+            <img src="${esc(p.src)}" alt="${esc(p.title || 'School photo')}" loading="lazy" decoding="async">
             ${photos.length > 1 ? `<button type="button" class="lightbox-nav prev" aria-label="Previous">${icon('chevronLeft')}</button><button type="button" class="lightbox-nav next" aria-label="Next">${icon('chevronRight')}</button>` : ''}
           </div>
           <div class="lightbox-footer">
@@ -638,8 +784,9 @@
     btn.innerHTML = `<img src="${esc(photo.src)}" alt="${esc(photo.title || 'Campus photograph')}" loading="lazy"><span class="photo-hover-badge">${icon('zoomIn')} View</span>`;
     btn.addEventListener('click', () => openLightbox(photo, allPhotos));
     const body = el('div', 'photo-card-body');
+    const photoTitle = state.lang === 'te' ? (photo.te || photo.title) : state.lang === 'hi' ? (photo.hi || photo.title) : (photo.title || '');
     body.append(
-      el('h3', '', state.lang === 'te' ? (photo.te || photo.title) : (photo.title || '')),
+      el('h3', '', photoTitle || ''),
       el('span', '', photo.category || 'Campus Gallery')
     );
     card.append(btn, body);
@@ -684,7 +831,7 @@
       const activeSlide = heroSlides[state.sliderIndex % heroSlides.length];
       right.innerHTML = `
         <div class="hero-slider-viewport">
-          <img class="hero-slider-img" id="hero-slide-img" src="${esc(activeSlide.src)}" alt="${esc(activeSlide.title || 'TGMS Shankarapatnam campus')}">
+          <img class="hero-slider-img" id="hero-slide-img" fetchpriority="high" decoding="async" src="${esc(activeSlide.src)}" alt="${esc(activeSlide.title || 'TGMS Shankarapatnam campus')}">
           <div class="hero-slider-overlay">
             <div class="hero-slider-caption" id="hero-slide-cap">${esc(activeSlide.title || 'Shankarapatnam Campus')}</div>
             ${heroSlides.length > 1 ? `
@@ -761,24 +908,34 @@
     const pm = d.principalPress || {};
     const princ = d.principal || DEFAULT_DATA.principal;
     const princPhoto = d.principalPhoto || (d.staffPhotos && d.staffPhotos[princ.name]) || 'images/default-avatar.svg';
+    const pmTitle = state.lang === 'te'
+      ? (pm.teluguTitle || 'ప్రిన్సిపాల్ సందేశం')
+      : state.lang === 'hi'
+        ? (pm.hindiTitle || phraseFor(pm.title || 'Principal’s Message') || 'प्रधानाचार्य का संदेश')
+        : (pm.title || 'Principal’s Message');
+    const pmText = state.lang === 'te'
+      ? (pm.teluguText || pm.text || '')
+      : state.lang === 'hi'
+        ? (pm.hindiText || pm.text || '')
+        : (pm.text || '');
     const pmPanel = el('article', 'surface-panel');
     pmPanel.innerHTML = `
       <span class="section-eyebrow">Leadership desk</span>
-      <h2 class="section-title" style="margin-bottom:20px;">${esc(state.lang === 'te' ? (pm.teluguTitle || 'ప్రిన్సిపాల్ సందేశం') : (pm.title || 'Principal’s Message'))}</h2>
+      <h2 class="section-title" style="margin-bottom:20px;">${esc(pmTitle)}</h2>
       <div class="principal-layout">
         <div class="principal-portrait-box">
-          <img class="principal-portrait-img" src="${esc(princPhoto)}" alt="${esc(princ.name)}" onerror="this.src='images/default-avatar.svg'">
+          <img class="principal-portrait-img" loading="lazy" decoding="async" src="${esc(princPhoto)}" alt="${esc(princ.name)}" onerror="this.src='images/default-avatar.svg'">
           <div class="principal-badge-meta">
-            <small>${esc(princ.designation || 'Principal FAC')}</small>
+            <small>${esc(window.getLocalizedDesignation ? window.getLocalizedDesignation(princ.designation || 'Principal FAC', state.lang) : (princ.designation || 'Principal FAC'))}</small>
             <strong>${esc(window.getLocalizedFacultyName(princ.name, state.lang))}</strong>
             <span>${esc(princ.qualification || '')}</span>
             ${princ.phone ? `<a href="tel:+91${esc(String(princ.phone).replace(/[^0-9]/g, ''))}" style="font-size:0.82rem;margin-top:4px;">${icon('phone')} ${esc(princ.phone)}</a>` : ''}
           </div>
         </div>
         <div>
-          <p style="margin-top:0;color:var(--ink-muted);white-space:pre-line;">${esc(state.lang === 'te' ? (pm.teluguText || pm.text || '') : (pm.text || ''))}</p>
+          <p style="margin-top:0;color:var(--ink-muted);white-space:pre-line;">${esc(pmText)}</p>
           ${pm.importantText ? `<div class="important-callout"><strong>${esc(pm.importantTitle || 'Key Notice')}</strong><span>${esc(pm.importantText)}</span></div>` : ''}
-          ${pm.image ? `<figure class="press-thumb-card"><img src="${esc(pm.image)}" alt="${esc(pm.imageAlt || 'Press clipping')}"><figcaption>${esc(pm.imageCaption || '')}</figcaption></figure>` : ''}
+          ${pm.image ? `<figure class="press-thumb-card"><img loading="lazy" decoding="async" src="${esc(pm.image)}" alt="${esc(pm.imageAlt || 'Press clipping')}"><figcaption>${esc(pm.imageCaption || '')}</figcaption></figure>` : ''}
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;" id="pp-links-row"></div>
         </div>
       </div>
@@ -813,7 +970,7 @@
       <div class="divide-list">
         ${upcomingEvents.length ? upcomingEvents.map(ev => `
           <div class="divide-list-item">
-            <span style="font-size:0.84rem;color:var(--ink);">${esc(state.lang === 'te' ? (ev.eventTe || ev.event) : ev.event)}</span>
+            <span style="font-size:0.84rem;color:var(--ink);">${esc(localizedEvent(ev))}</span>
             <span class="event-date-pill">${esc(ev.date)}</span>
           </div>
         `).join('') : '<p style="font-size:0.85rem;color:var(--ink-muted);">Academic calendar events load from shared schedule.</p>'}
@@ -953,16 +1110,16 @@
     card.style.marginBottom = '28px';
     card.innerHTML = `
       <div class="principal-portrait-box">
-        <img class="principal-portrait-img" src="${esc(princPhoto)}" alt="${esc(princ.name)}" onerror="this.src='images/default-avatar.svg'">
+        <img class="principal-portrait-img" loading="lazy" decoding="async" src="${esc(princPhoto)}" alt="${esc(princ.name)}" onerror="this.src='images/default-avatar.svg'">
         <div class="principal-badge-meta">
-          <small>${esc(princ.designation || 'Principal FAC')}</small>
+          <small>${esc(window.getLocalizedDesignation ? window.getLocalizedDesignation(princ.designation || 'Principal FAC', state.lang) : (princ.designation || 'Principal FAC'))}</small>
           <strong>${esc(window.getLocalizedFacultyName(princ.name, state.lang))}</strong>
           <span>${esc(princ.qualification || '')}</span>
         </div>
       </div>
       <div>
-        <h3 style="margin-top:0;color:var(--primary-deep);">${esc(pm.title || 'Principal’s Message')}</h3>
-        <p style="color:var(--ink-muted);white-space:pre-line;">${esc(pm.text || '')}</p>
+        <h3 style="margin-top:0;color:var(--primary-deep);">${esc(state.lang === 'te' ? (pm.teluguTitle || 'ప్రిన్సిపాల్ సందేశం') : state.lang === 'hi' ? (pm.hindiTitle || phraseFor(pm.title || 'Principal’s Message') || 'प्रधानाचार्य का संदेश') : (pm.title || 'Principal’s Message'))}</h3>
+        <p style="color:var(--ink-muted);white-space:pre-line;">${esc(state.lang === 'te' ? (pm.teluguText || pm.text || '') : state.lang === 'hi' ? (pm.hindiText || pm.text || '') : (pm.text || ''))}</p>
         <div class="bento-2col" style="margin-top:20px;">
           <div class="seat-tile" style="padding:18px;">
             <strong style="font-size:1rem;font-family:var(--font-display);">${esc(t('vision'))}</strong>
@@ -1048,7 +1205,7 @@
         { label: 'Competitive Mentorship', value: 'EAPCET / NEET' }
       ],
       methodologyTitle: 'Academic Mentorship Methodology',
-      methodologyText: 'Weekly slip tests, supervised evening study hours, remedial support classes, and model Board examination practice papers ensure steady progress for every student at Tgmsshankarapatnam.',
+      methodologyText: 'Weekly slip tests, supervised evening study hours, remedial support classes, and model Board examination practice papers ensure steady progress for every student at Telangana Model School & Junior College, Shankarapatnam.',
       yearWise: []
     };
     const shell = createPageShell('Results', r.title || 'Board Examination Results & Academic Milestones', r.subtitle || '');
@@ -1085,7 +1242,7 @@
 
   function renderFaculty(main) {
     const d = state.data || DEFAULT_DATA;
-    const shell = createPageShell('Faculty', 'Faculty & Staff Directory', 'Teaching specialists, vocational trainers, and support personnel at Tgmsshankarapatnam.');
+    const shell = createPageShell('Faculty', 'Faculty & Staff Directory', 'Teaching specialists, vocational trainers, and support personnel at Telangana Model School & Junior College, Shankarapatnam.');
 
     let list = Array.isArray(d.facultyList) && d.facultyList.length ? d.facultyList.filter(f => f.is_active !== false) : [];
     if (!list.length && Array.isArray(d.faculty)) {
@@ -1180,7 +1337,7 @@
     const shell = createPageShell(
       route,
       route === 'campus' ? 'Campus & Learning Spaces' : route === 'achievements' ? 'Student Achievements' : 'Campus & School Photo Gallery',
-      'Official photographs from Tgmsshankarapatnam campus facilities, laboratories, and student activities.'
+      'Official photographs from Telangana Model School & Junior College, Shankarapatnam campus facilities, laboratories, and student activities.'
     );
 
     const pills = el('div', 'filter-pills');
@@ -1293,7 +1450,7 @@
 
   function renderNotices(main) {
     const notices = (state.data.notices && state.data.notices.length ? state.data.notices : state.data.flashNews) || [];
-    const shell = createPageShell('Notices', t('latestNotices'), 'Official circulars, admission updates, and examination schedules published by Tgmsshankarapatnam.');
+    const shell = createPageShell('Notices', t('latestNotices'), 'Official circulars, admission updates, and examination schedules published by Telangana Model School & Junior College, Shankarapatnam.');
 
     const toolbar = el('div', 'filter-toolbar');
     const search = el('input', 'search-field');
@@ -1365,7 +1522,7 @@
       const filtered = (state.calendarEvents || []).filter(ev => {
         const dStr = isoDate(ev.date);
         const matchMonth = !month.value || dStr.slice(5, 7) === month.value;
-        const matchText = !q || ((ev.event || '') + ' ' + (ev.eventTe || '')).toLowerCase().includes(q);
+        const matchText = !q || ((ev.event || '') + ' ' + (ev.eventTe || '') + ' ' + (ev.eventHi || '')).toLowerCase().includes(q);
         return matchMonth && matchText;
       });
       countEl.textContent = `${filtered.length} scheduled event(s)`;
@@ -1376,7 +1533,7 @@
       }
       filtered.forEach(ev => {
         const row = el('div', 'divide-list-item');
-        row.innerHTML = `<span>${esc(state.lang === 'te' ? (ev.eventTe || ev.event) : ev.event)}</span><span class="event-date-pill">${esc(ev.date)}</span>`;
+        row.innerHTML = `<span>${esc(localizedEvent(ev))}</span><span class="event-date-pill">${esc(ev.date)}</span>`;
         list.append(row);
       });
     }
@@ -1478,7 +1635,8 @@
         rGrid.style.marginBottom = '28px';
         (state.learningResources || []).forEach(res => {
           const card = el('article', 'resource-tile');
-          card.innerHTML = `<strong>${esc(res.title)}</strong><small>${esc(res.description || '')}</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>`;
+          const rTitle = state.lang === 'te' ? (res.te || res.title) : res.title;
+          card.innerHTML = `<strong>${esc(rTitle)}</strong><small>${esc(res.description || '')}</small><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>`;
           const lWrap = card.querySelector('div');
           (res.links || []).forEach(([lbl, url]) => {
             if (safeUrl(url)) lWrap.append(link(lbl, url, 'pill-btn'));
@@ -1506,7 +1664,7 @@
   function renderSectionCollection(main, route) {
     const d = state.data || DEFAULT_DATA;
     if (route === 'gos') {
-      const shell = createPageShell('Government Orders', 'Government Orders & Circulars (GOs)', 'Official department orders and circulars relevant to Tgmsshankarapatnam.');
+      const shell = createPageShell('Government Orders', 'Government Orders & Circulars (GOs)', 'Official department orders and circulars relevant to Telangana Model School & Junior College, Shankarapatnam.');
       const rows = Array.isArray(d.govtOrders) ? d.govtOrders : [];
       if (!rows.length) {
         shell.append(el('div', 'empty-state', 'Government orders and circulars will be listed here once published by the school office.'));
@@ -1634,7 +1792,7 @@
           <div class="divide-list">
             <div class="divide-list-item"><strong>01 · TGMSCET Notification</strong><span>Verify entrance exam dates &amp; eligibility on CGG Portal.</span></div>
             <div class="divide-list-item"><strong>02 · Merit &amp; Reservation</strong><span>Seat allotment follows Govt. of Telangana reservation norms.</span></div>
-            <div class="divide-list-item"><strong>03 · Document Verification</strong><span>Report to Tgmsshankarapatnam office with transfer &amp; study certificates.</span></div>
+            <div class="divide-list-item"><strong>03 · Document Verification</strong><span>Report to TGMS Shankarapatnam office with transfer &amp; study certificates.</span></div>
           </div>
         </div>
         <div class="surface-panel slate-panel">
@@ -1649,7 +1807,7 @@
     const form = el('form', 'surface-panel form-stack');
     form.innerHTML = `
       <h3 style="margin:0;color:var(--primary-deep);">Preliminary School Admission Inquiry</h3>
-      <p class="form-helper" style="margin:0;">This inquiry notifies the Tgmsshankarapatnam office for guidance. It does not replace the CGG application.</p>
+      <p class="form-helper" style="margin:0;">This inquiry notifies the TGMS Shankarapatnam office for guidance. It does not replace the CGG application.</p>
       <div class="form-grid-2">
         <div class="form-field"><label for="adm-student">Student Full Name *</label><input id="adm-student" required maxlength="150"></div>
         <div class="form-field"><label for="adm-dob">Date of Birth *</label><input id="adm-dob" type="date" required max="${esc(indiaToday())}"></div>
@@ -1665,7 +1823,7 @@
       <div class="form-field"><label for="adm-addr">Residential Address *</label><textarea id="adm-addr" rows="3" required maxlength="600"></textarea></div>
       <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.86rem;cursor:pointer;">
         <input type="checkbox" id="adm-consent" required style="margin-top:4px;">
-        <span>I consent to sharing these details privately with authorized Tgmsshankarapatnam administrators for admission follow-up. Do not enter Aadhaar or bank details.</span>
+        <span>I consent to sharing these details privately with authorized TGMS Shankarapatnam administrators for admission follow-up. Do not enter Aadhaar or bank details.</span>
       </label>
       <div class="cta-row" style="margin-bottom:0;">
         <button type="submit" class="btn btn-primary" id="adm-submit">Submit School Inquiry</button>
@@ -1781,10 +1939,10 @@
         <div class="bento-2col" style="margin-bottom:24px;">
           <div class="surface-panel">
             <span class="section-eyebrow">Campus office</span>
-            <h3 style="margin:0 0 8px;color:var(--primary-deep);">${esc(d.settings?.schoolTitle || t('schoolFull'))}</h3>
-            <p style="color:var(--ink-muted);margin:0 0 16px;">${esc(d.address || t('location'))}</p>
+            <h3 style="margin:0 0 8px;color:var(--primary-deep);">${esc(state.lang !== 'en' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull')))}</h3>
+            <p style="color:var(--ink-muted);margin:0 0 16px;">${esc(state.lang !== 'en' ? t('location') : (d.address || t('location')))}</p>
             <div class="divide-list">
-              <div class="divide-list-item"><span>Principal</span><strong>${esc(princ.name)} (${esc(princ.designation || 'Principal FAC')})</strong></div>
+              <div class="divide-list-item"><span>Principal</span><strong>${esc(window.getLocalizedFacultyName(princ.name, state.lang))} (${esc(window.getLocalizedDesignation ? window.getLocalizedDesignation(princ.designation || 'Principal FAC', state.lang) : (princ.designation || 'Principal FAC'))})</strong></div>
               ${princ.phone ? `<div class="divide-list-item"><span>Phone</span><a href="tel:+91${esc(String(princ.phone).replace(/[^0-9]/g, ''))}">${esc(princ.phone)}</a></div>` : ''}
               <div class="divide-list-item"><span>Email</span><a href="mailto:${esc(princ.email)}">${esc(princ.email)}</a></div>
             </div>
@@ -1795,7 +1953,7 @@
           </div>
           <div class="surface-panel">
             <span class="section-eyebrow">Location map</span>
-            <iframe class="map-frame" title="Shankarapatnam Campus Map" src="https://maps.google.com/maps?q=${esc(lat)},${esc(lng)}&hl=en&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            <iframe class="map-frame" title="Shankarapatnam Campus Map" src="https://maps.google.com/maps?q=${esc(lat)},${esc(lng)}&hl=${esc(state.lang)}&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           </div>
         </div>
       `;
@@ -1921,6 +2079,7 @@
       renderNav();
       renderTicker();
       renderFooter();
+      translateDom();
       return;
     }
     renderRoute();
@@ -1939,22 +2098,23 @@
     main.replaceChildren();
     const route = getRoute();
 
-    if (route === 'home') return renderHome(main);
-    if (route === 'school' || route === 'about-us') return renderSchoolOrAbout(main, route);
-    if (route === 'academics') return renderAcademics(main);
-    if (route === 'results') return renderResults(main);
-    if (route === 'faculty') return renderFaculty(main);
-    if (['gallery', 'events', 'achievements', 'campus'].includes(route)) return renderGallery(main, route);
-    if (['students', 'strength'].includes(route)) return renderStrength(main);
-    if (route === 'notices') return renderNotices(main);
-    if (route === 'calendar') return renderCalendar(main);
-    if (['portal', 'books', 'downloads'].includes(route)) return renderPortalOrBooks(main, route);
-    if (['cocurricular', 'extracurricular', 'innovation', 'gos'].includes(route)) return renderSectionCollection(main, route);
-    if (route === 'directory') return renderDirectory(main);
-    if (route === 'admissions') return renderAdmissions(main);
-    if (route === 'contact' || route === 'feedback') return renderContactOrFeedback(main, route);
-    if (route === 'admin') return renderAdminGateway(main);
-    return renderHome(main);
+    if (route === 'home') renderHome(main);
+    else if (route === 'school' || route === 'about-us') renderSchoolOrAbout(main, route);
+    else if (route === 'academics') renderAcademics(main);
+    else if (route === 'results') renderResults(main);
+    else if (route === 'faculty') renderFaculty(main);
+    else if (['gallery', 'events', 'achievements', 'campus'].includes(route)) renderGallery(main, route);
+    else if (['students', 'strength'].includes(route)) renderStrength(main);
+    else if (route === 'notices') renderNotices(main);
+    else if (route === 'calendar') renderCalendar(main);
+    else if (['portal', 'books', 'downloads'].includes(route)) renderPortalOrBooks(main, route);
+    else if (['cocurricular', 'extracurricular', 'innovation', 'gos'].includes(route)) renderSectionCollection(main, route);
+    else if (route === 'directory') renderDirectory(main);
+    else if (route === 'admissions') renderAdmissions(main);
+    else if (route === 'contact' || route === 'feedback') renderContactOrFeedback(main, route);
+    else if (route === 'admin') renderAdminGateway(main);
+    else renderHome(main);
+    translateDom();
   }
 
   function closeMobileDrawer() {
@@ -1976,6 +2136,19 @@
   }
 
   async function hydrate() {
+    // Returning visitors: paint the page straight away from the copy saved on
+    // the last visit, then quietly swap in fresh data when the server answers.
+    let painted = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem(PUBLIC_CACHE_KEY) || 'null');
+      if (saved && saved.v === PUBLIC_CACHE_VERSION && saved.data && typeof saved.data === 'object') {
+        mergeProfile(saved.data);
+        if (Array.isArray(saved.calendar)) state.calendarEvents = saved.calendar;
+        painted = true;
+      }
+    } catch {}
+
+    // Edits the admin just made in this browser win over the saved copy.
     try {
       const rawCached = localStorage.getItem('tgms_school_data_live');
       if (rawCached && /36131100206|Bandari Sampath|waefwe|avengers-doomsday|Tgmsshankarapatnam/i.test(rawCached)) {
@@ -1985,26 +2158,56 @@
       }
     } catch {}
 
+    if (painted) {
+      state.loading = false;
+      refreshFromData();
+    }
+
     const [defaults, content, books, calendar] = await Promise.allSettled([
       fetch('/data/school-data.json').then(r => r.json()),
-      fetch('/api/content', { cache: 'no-store' }).then(r => r.json()),
+      fetch('/api/content').then(r => r.json()),
       fetch('/data/books.json').then(r => r.json()),
-      fetch('/api/calendar').then(r => r.json()).catch(() => fetch('/data/academic-calendar.json').then(r => r.json()))
+      // The calendar is a static file; read it directly instead of waking a
+      // serverless function just to return the same JSON.
+      fetch('/data/academic-calendar.json').then(r => {
+        if (!r.ok) throw new Error('calendar');
+        return r.json();
+      }).catch(() => fetch('/api/calendar').then(r => r.json()))
     ]);
 
+    const before = painted ? JSON.stringify([state.data, state.calendarEvents]) : '';
     if (defaults.status === 'fulfilled' && defaults.value) mergeProfile(defaults.value);
+    let fresh = null;
     if (content.status === 'fulfilled' && content.value?.values) {
       let raw = content.value.values[PROFILE_KEY];
       if (typeof raw === 'string') {
         try { raw = JSON.parse(raw); } catch {}
       }
-      mergeProfile(raw);
+      if (raw && typeof raw === 'object') {
+        mergeProfile(raw);
+        // Cache only what the server sent (plus defaults), not the merged
+        // state, so fields an admin deleted don't linger in the saved copy.
+        fresh = Object.assign({}, defaults.status === 'fulfilled' ? defaults.value : {}, raw);
+      }
     }
     if (books.status === 'fulfilled' && Array.isArray(books.value)) state.books = books.value;
     if (calendar.status === 'fulfilled' && Array.isArray(calendar.value?.events)) state.calendarEvents = calendar.value.events;
 
+    if (fresh) {
+      try {
+        localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
+          v: PUBLIC_CACHE_VERSION,
+          savedAt: Date.now(),
+          data: fresh,
+          calendar: state.calendarEvents || []
+        }));
+      } catch {}
+    }
+
     state.loading = false;
-    refreshFromData();
+    // Skip a second full re-render when nothing changed since the cached paint
+    // (books only affect the Books page, which re-renders on navigation).
+    if (!painted || JSON.stringify([state.data, state.calendarEvents]) !== before || getRoute() === 'books') refreshFromData();
   }
 
   // ── Global Event Listeners ────────────────────────────────────────────────
