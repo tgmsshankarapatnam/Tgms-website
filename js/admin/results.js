@@ -26,7 +26,7 @@ window.AdminModules.results = {
         { label: 'Competitive Mentorship', value: 'EAPCET / NEET' }
       ],
       methodologyTitle: 'Academic Mentorship Methodology',
-      methodologyText: 'Weekly slip tests, supervised evening study hours, remedial support classes, and model Board examination practice papers ensure steady progress for every student at Tgmsshankarapatnam.',
+      methodologyText: 'Weekly slip tests, supervised evening study hours, remedial support classes, and model Board examination practice papers ensure steady progress for every student at Telangana Model School & Junior College, Shankarapatnam.',
       yearWise: []
     };
 
@@ -74,7 +74,7 @@ window.AdminModules.results = {
       html += '<p class="text-muted" style="font-size:0.85rem;">No year-wise rows yet. Click "+ Add Exam Row" to publish SSC or Intermediate annual tables.</p>';
     } else {
       (s.yearWise || []).forEach(function(row, idx) {
-        html += '<div style="display:grid;grid-template-columns:repeat(6, minmax(90px,1fr)) auto;gap:8px;align-items:center;padding:10px;background:var(--bg-main);border-radius:8px;">' +
+        html += '<div class="results-year-row" style="display:grid;grid-template-columns:repeat(6, minmax(0,1fr)) auto;gap:8px;align-items:center;padding:12px;background:var(--bg-raised, #F2F2F4);border-radius:8px;">' +
           '<input type="text" placeholder="Year (2025–26)" value="' + String(row.year || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'year\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
           '<input type="text" placeholder="Exam (SSC / IPE)" value="' + String(row.exam || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'exam\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +
           '<input type="text" placeholder="Appeared" value="' + String(row.appeared || '').replace(/[&<>"']/g, escapeHtmlChar) + '" oninput="window.AdminModules.results.updateRow(' + idx + ',\'appeared\',this.value)" style="padding:7px 9px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:0.84rem;">' +

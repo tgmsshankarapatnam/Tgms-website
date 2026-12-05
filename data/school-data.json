@@ -1,9 +1,9 @@
 {
   "principal": {
     "name": "Principal (FAC)",
-    "qualification": "",
     "email": "tgmsshankarapatnam@gmail.com",
-    "phone": ""
+    "phone": "",
+    "qualification": ""
   },
   "address": "Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490",
   "faculty": [],
@@ -109,10 +109,11 @@
     ]
   },
   "settings": {
+    "shortName": "Shankarapatnam",
     "youtubeUrl": "",
-    "schoolTitle": "Tgmsshankarapatnam · Telangana Model School & Junior College",
+    "schoolTitle": "Telangana Model School & Junior College, Shankarapatnam",
     "teluguTitle": "తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం",
-    "welcomeTitle": "Welcome to Tgmsshankarapatnam",
+    "welcomeTitle": "Shankarapatnam",
     "welcomeDescription": ""
   },
   "flashNews": [
@@ -127,7 +128,7 @@
   ],
   "facultyList": [],
   "staffPhotos": {},
-  "principalPhoto": "",
+  "principalPhoto": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/faculty/1796312677533-whatsapp-image-2026-12-03-at-6-48-56-pm.jpg",
   "strength": {
     "year": "2026–27",
     "groups": [
@@ -237,21 +238,16 @@
   "principalPress": {
     "title": "Principal’s Message",
     "teluguTitle": "ప్రిన్సిపాల్ సందేశం",
-    "text": "Welcome to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam). Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.",
+    "text": "Welcome to Telangana Model School & Junior College, Shankarapatnam. Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.",
     "teluguText": "శంకరపట్నం తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాలకు స్వాగతం. నాణ్యమైన ఆంగ్ల మాధ్యమ విద్య, నైతిక విలువలు, శాస్త్రీయ దృక్పథాన్ని పెంపొందించడమే మా లక్ష్యం. అత్యాధునిక ప్రయోగశాలలు, డిజిటల్ తరగతులు మరియు రాష్ట్ర ప్రభుత్వ 100% ఉచిత విద్యా సదుపాయాలతో విద్యార్థులను భావి భారత పౌరులుగా తీర్చిదిద్దుతున్నాము.",
-    "importantTitle": "Principal Desk · Tgmsshankarapatnam",
-    "importantText": "100% Free Education & admissions active for Classes VI–XII.",
-    "image": "",
-    "imageAlt": "Parent–teacher orientation meeting at Tgmsshankarapatnam",
+    "importantTitle": "Principal Desk · Shankarapatnam",
+    "importantText": "Admissions for Classes VI to XII are conducted through the state CGG entrance portal. Textbooks, uniforms, and mid-day meals are 100% free.",
+    "image": "/images/uploads/1796354917458-1.png",
+    "imageAlt": "Principal addressing parents and students on academic goals and campus facilities.",
     "imageCaption": "Principal addressing parents and students on academic goals and campus facilities.",
-    "links": [
-      {
-        "label": "TG Model Schools Official Portal",
-        "url": "https://telanganams.cgg.gov.in/TGMSWEB20/#/"
-      }
-    ]
+    "links": []
   },
-  "campusPhotoUrl": "",
+  "campusPhotoUrl": "https://gnjhkmmazbsyvxntswpw.supabase.co/storage/v1/object/public/school-media/campus/1796312678411-avengers-doomsday-3840x2160-17768.jpg",
   "results": {
     "title": "Board Examination Results & Academic Milestones",
     "subtitle": "Consistent pass percentages and competitive readiness across SSC and Intermediate examinations.",

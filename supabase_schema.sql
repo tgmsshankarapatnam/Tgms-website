@@ -414,12 +414,12 @@ insert into public.principal_messages (
 select
     'Principal’s Message',
     'ప్రిన్సిపాల్ సందేశం',
-    'Welcome to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam). Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.',
+    'Welcome to Telangana Model School & Junior College, Shankarapatnam. Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values. With modern laboratories, digital classrooms, and 100% free education provided by the Government of Telangana, we empower every student to achieve excellence.',
     'శంకరపట్నం తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాలకు స్వాగతం. నాణ్యమైన ఆంగ్ల మాధ్యమ విద్య, నైతిక విలువలు, శాస్త్రీయ దృక్పథాన్ని పెంపొందించడమే మా లక్ష్యం. అత్యాధునిక ప్రయోగశాలలు, డిజిటల్ తరగతులు మరియు రాష్ట్ర ప్రభుత్వ 100% ఉచిత విద్యా సదుపాయాలతో విద్యార్థులను భావి భారత పౌరులుగా తీర్చిదిద్దుతున్నాము.',
-    'Principal Desk · Tgmsshankarapatnam',
+    'Principal Desk · Shankarapatnam',
     'Admissions for Classes VI to XII are conducted through the state CGG entrance portal. Textbooks, uniforms, and mid-day meals are 100% free.',
     '',
-    'Principal addressing parents and students at Tgmsshankarapatnam.'
+    'Principal addressing parents and students at Shankarapatnam.'
 where not exists (select 1 from public.principal_messages);
 
 insert into public.student_strength (academic_year, group_type, class_name, boys, girls, order_index) values
@@ -459,7 +459,7 @@ values (
     '35021',
     'Shankarapatnam',
     'Karimnagar',
-    '{"name":"Tgmsshankarapatnam · Telangana Model School & Junior College","udiseCode":"36131201320","collegeCode":"35021","address":"Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490","showAdmissionSeats":true}'::jsonb,
+    '{"name":"Telangana Model School & Junior College, Shankarapatnam","udiseCode":"36131201320","collegeCode":"35021","address":"Shankarapatnam (Village & Mandal), Karimnagar District, Telangana – 505490","showAdmissionSeats":true,"settings":{"schoolTitle":"Telangana Model School & Junior College, Shankarapatnam","shortName":"Shankarapatnam","welcomeTitle":"Shankarapatnam","teluguTitle":"తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం"}}'::jsonb,
     1
 )
 on conflict (profile_key) do nothing;

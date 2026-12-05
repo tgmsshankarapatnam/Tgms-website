@@ -29,7 +29,7 @@ window.AdminModules.profile = {
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-name">Institution Name (English)</label>\
-            <input type="text" id="prof-name" value="' + (val.name || 'Tgmsshankarapatnam · Telangana Model School & Junior College').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="text" id="prof-name" value="' + (val.name || 'Telangana Model School & Junior College, Shankarapatnam').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-telugu">Telugu Name</label>\
@@ -49,7 +49,7 @@ window.AdminModules.profile = {
         <div class="form-row">\
           <div class="form-group-dash">\
             <label for="prof-welcome-title">Hero Welcome Headline</label>\
-            <input type="text" id="prof-welcome-title" value="' + (val.welcomeTitle || 'Tgmsshankarapatnam').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
+            <input type="text" id="prof-welcome-title" value="' + (val.welcomeTitle || 'Shankarapatnam').replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div class="form-group-dash">\
             <label for="prof-youtube">Campus YouTube Video URL (Optional)</label>\
@@ -110,7 +110,7 @@ window.AdminModules.profile = {
             <input type="hidden" id="prof-campus-photo" value="' + campusPhoto.replace(/[&<>"']/g, escapeHtmlChar) + '" />\
           </div>\
           <div style="display:flex;align-items:center;gap:12px;">\
-            <img id="campus-photo-preview" src="' + (campusPhoto || '/images/og-share.jpg') + '" alt="Campus Photo" style="width:100px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--border-color);" />\
+            <img id="campus-photo-preview" src="' + (campusPhoto || '/images/telangana-emblem-trimmed.svg') + '" alt="Campus Photo" style="width:100px;height:56px;object-fit:contain;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-raised);" />\
             <small class="text-muted">Hero campus photograph</small>\
           </div>\
         </div>\

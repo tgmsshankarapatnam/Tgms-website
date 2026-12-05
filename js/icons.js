@@ -1,6 +1,6 @@
 // icons.js — Uniform 1.5px stroke SVG icons (Phosphor/Radix style, zero emojis)
 (function () {
-  const ATTRS = 'width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const ATTRS = 'width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 
   const PATHS = {
     chevronDown: '<path d="m6 9 6 6 6-6"/>',

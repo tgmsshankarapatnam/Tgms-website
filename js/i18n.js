@@ -2,11 +2,11 @@
 (function () {
   window.TGMS_I18N = {
     en: {
-      schoolShort: 'Tgmsshankarapatnam',
+      schoolShort: 'Shankarapatnam',
       schoolFull: 'Telangana Model School & Junior College, Shankarapatnam',
       location: 'Shankarapatnam Mandal · Karimnagar District · Telangana',
       authority: 'School Education Department, Government of Telangana',
-      heroEyebrow: 'SHANKARAPATNAM · KARIMNAGAR · GOVT. OF TELANGANA',
+      heroEyebrow: 'Shankarapatnam · Karimnagar · Govt. of Telangana',
       heroLead: 'English-medium secondary and junior college education for Classes VI to XII with modern science laboratories, digital classrooms, vocational training, and 100% free state-supported learning.',
       applyNow: 'Apply for Admission',
       exploreAcademics: 'Explore Academics',
@@ -17,7 +17,7 @@
       visionBody: 'To nurture curious, confident, and ethical learners equipped for higher education, competitive examinations, and lifelong contribution to society.',
       mission: 'Our Mission',
       missionBody: 'To deliver rigorous conceptual understanding, laboratory inquiry, communication skills, and inclusive mentorship across Classes VI through XII.',
-      aboutTitle: 'About Tgmsshankarapatnam',
+      aboutTitle: 'About TGMS Shankarapatnam',
       aboutBody: 'Telangana Model School & Junior College, Shankarapatnam serves students across Shankarapatnam Mandal and Karimnagar District with free English-medium schooling, textbooks, uniforms, and mid-day meals.',
       privacy: 'Privacy Policy',
       close: 'Close',
@@ -36,7 +36,7 @@
       navContact: 'Contact'
     },
     te: {
-      schoolShort: 'Tgmsshankarapatnam',
+      schoolShort: 'శంకరపట్నం',
       schoolFull: 'తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం',
       location: 'శంకరపట్నం మండలం · కరీంనగర్ జిల్లా · తెలంగాణ',
       authority: 'పాఠశాల విద్యా శాఖ, తెలంగాణ ప్రభుత్వం',
@@ -51,7 +51,7 @@
       visionBody: 'ఉన్నత విద్య, పోటీ పరీక్షలు మరియు సమాజ సేవకు సిద్ధమైన ఆత్మవిశ్వాసం, నైతిక విలువలు గల విద్యార్థులను తీర్చిదిద్దడం.',
       mission: 'మా లక్ష్యం',
       missionBody: '6 నుండి 12వ తరగతి వరకు నాణ్యమైన బోధన, ప్రయోగశాలల సాధన, సంభాషణా నైపుణ్యాలు మరియు వ్యక్తిగత మార్గదర్శనం అందించడం.',
-      aboutTitle: 'Tgmsshankarapatnam గురించి',
+      aboutTitle: 'TGMS శంకరపట్నం గురించి',
       aboutBody: 'శంకరపట్నం తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల శంకరపట్నం మండలం మరియు కరీంనగర్ జిల్లా విద్యార్థులకు ఉచిత ఆంగ్ల మాధ్యమ విద్య, పాఠ్యపుస్తకాలు, యూనిఫారాలు మరియు మధ్యాహ్న భోజనం అందిస్తుంది.',
       privacy: 'గోప్యతా విధానం',
       close: 'మూసివేయండి',
@@ -70,7 +70,7 @@
       navContact: 'సంప్రదించండి'
     },
     hi: {
-      schoolShort: 'Tgmsshankarapatnam',
+      schoolShort: 'शंकरपट्टनम',
       schoolFull: 'तेलंगाना मॉडल स्कूल एवं जूनियर कॉलेज, शंकरपट्टनम',
       location: 'शंकरपट्टनम मंडल · करीमनगर जिला · तेलंगाना',
       authority: 'विद्यालय शिक्षा विभाग, तेलंगाना सरकार',
@@ -85,7 +85,7 @@
       visionBody: 'उच्च शिक्षा, प्रतियोगी परीक्षाओं और समाज के लिए जिज्ञासु, आत्मविश्वासी और नैतिक विद्यार्थियों का निर्माण करना।',
       mission: 'हमारा उद्देश्य',
       missionBody: 'कक्षा 6 से 12 तक वैचारिक समझ, प्रयोगशाला अभ्यास, संवाद कौशल और व्यक्तिगत मार्गदर्शन प्रदान करना।',
-      aboutTitle: 'Tgmsshankarapatnam के बारे में',
+      aboutTitle: 'TGMS शंकरपट्टनम के बारे में',
       aboutBody: 'तेलंगाना मॉडल स्कूल एवं जूनियर कॉलेज, शंकरपट्टनम करीमनगर जिले के विद्यार्थियों को निःशुल्क अंग्रेजी माध्यम शिक्षा, पुस्तकें, वर्दी और मध्याह्न भोजन प्रदान करता है।',
       privacy: 'गोपनीयता नीति',
       close: 'बंद करें',
@@ -109,8 +109,8 @@
     privacy: {
       title: 'Privacy Policy',
       paragraphs: [
-        'School information published on Tgmsshankarapatnam is publicly accessible. Do not include private student identity numbers, Aadhaar, bank details, or passwords in public submissions.',
-        'Admission inquiries and community feedback are stored privately for authorized Tgmsshankarapatnam administrators to respond and follow up. A school inquiry is separate from the official CGG TGMSCET application.',
+        'School information published on TGMS Shankarapatnam is publicly accessible. Do not include private student identity numbers, Aadhaar, bank details, or passwords in public submissions.',
+        'Admission inquiries and community feedback are stored privately for authorized TGMS Shankarapatnam administrators to respond and follow up. A school inquiry is separate from the official CGG TGMSCET application.',
         'Administrator authentication uses an essential HttpOnly session cookie. Language and text-size preferences use local browser storage.'
       ]
     },
@@ -124,7 +124,7 @@
     copyright: {
       title: 'Copyright Policy',
       paragraphs: [
-        'School photographs, official notices, and institutional materials belong to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam).',
+        'School photographs, official notices, and institutional materials belong to Telangana Model School & Junior College, Shankarapatnam.',
         'Linked textbooks, competitive exam papers, and government emblems remain the property of their respective authorities.'
       ]
     },

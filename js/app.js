@@ -29,11 +29,11 @@
       school: [['Class 6', 100], ['Class 7', 100], ['Class 8', 100], ['Class 9', 100], ['Class 10', 100]]
     },
     settings: {
-      schoolTitle: 'Tgmsshankarapatnam · Telangana Model School & Junior College',
-      shortName: 'Tgmsshankarapatnam',
+      schoolTitle: 'Telangana Model School & Junior College, Shankarapatnam',
+      shortName: 'Shankarapatnam',
       teluguTitle: 'తెలంగాణ మోడల్ స్కూల్ & జూనియర్ కళాశాల, శంకరపట్నం',
       authority: 'School Education Department, Govt. of Telangana · Shankarapatnam Mandal, Karimnagar',
-      welcomeTitle: 'Tgmsshankarapatnam',
+      welcomeTitle: 'Shankarapatnam',
       welcomeDescription: 'Telangana Model School & Junior College, Shankarapatnam empowers students from Classes VI to XII with modern science labs, digital classrooms, and 100% free state-supported learning.',
       youtubeUrl: ''
     },
@@ -60,13 +60,13 @@
     principalPress: {
       title: 'Principal’s Message',
       teluguTitle: 'ప్రిన్సిపాల్ సందేశం',
-      text: 'Welcome to Tgmsshankarapatnam (Telangana Model School & Junior College, Shankarapatnam). Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values.',
+      text: 'Welcome to Telangana Model School & Junior College, Shankarapatnam. Our institution is dedicated to nurturing young minds with high-quality English medium education, modern scientific inquiry, and strong ethical values.',
       teluguText: '',
-      importantTitle: 'Principal Desk · Tgmsshankarapatnam',
+      importantTitle: 'Principal Desk · Shankarapatnam',
       importantText: '100% Free Education & admissions active for Classes VI–XII.',
       image: '',
-      imageAlt: 'Orientation at Tgmsshankarapatnam',
-      imageCaption: 'Parent–teacher orientation at Tgmsshankarapatnam',
+      imageAlt: 'Orientation at TGMS Shankarapatnam',
+      imageCaption: 'Parent–teacher orientation at TGMS Shankarapatnam',
       links: []
     }
   };
@@ -207,6 +207,100 @@
     });
   }
 
+  // ── Phrase translation for fixed UI text ──────────────────────────────────
+  // Most page chrome is written in English inside the templates. When Telugu or
+  // Hindi is selected, swap every text node / placeholder / aria-label whose
+  // trimmed text exactly matches an entry in window.TGMS_PHRASES, remembering
+  // the English original so switching back restores it.
+  const originalText = new WeakMap();
+  const originalAttr = new WeakMap();
+  const TRANSLATABLE_ATTRS = ['placeholder', 'aria-label', 'title'];
+
+  function phraseFor(english) {
+    if (state.lang === 'en') return null;
+    const dict = window.TGMS_PHRASES && window.TGMS_PHRASES[state.lang];
+    if (!dict) return null;
+    const key = english.replace(/\s+/g, ' ').trim();
+    return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : null;
+  }
+
+  function translateNode(node) {
+    const english = originalText.has(node) ? originalText.get(node) : node.nodeValue;
+    if (!english || !/[A-Za-z]/.test(english)) return;
+    const translated = phraseFor(english);
+    if (translated) {
+      // An <option> without a value submits its text; pin the English value first.
+      const parent = node.parentElement;
+      if (parent && parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', english.trim());
+      if (!originalText.has(node)) originalText.set(node, english);
+      const lead = english.match(/^\s*/)[0];
+      const trail = english.match(/\s*$/)[0];
+      const next = lead + translated + trail;
+      if (node.nodeValue !== next) node.nodeValue = next;
+    } else if (originalText.has(node)) {
+      if (node.nodeValue !== english) node.nodeValue = english;
+      originalText.delete(node);
+    }
+  }
+
+  function translateAttrs(elNode) {
+    let saved = originalAttr.get(elNode);
+    TRANSLATABLE_ATTRS.forEach(attr => {
+      if (!elNode.hasAttribute(attr) && !(saved && attr in saved)) return;
+      const english = saved && attr in saved ? saved[attr] : elNode.getAttribute(attr);
+      const translated = phraseFor(english || '');
+      if (translated) {
+        if (!saved) { saved = {}; originalAttr.set(elNode, saved); }
+        if (!(attr in saved)) saved[attr] = english;
+        if (elNode.getAttribute(attr) !== translated) elNode.setAttribute(attr, translated);
+      } else if (saved && attr in saved) {
+        if (elNode.getAttribute(attr) !== english) elNode.setAttribute(attr, english);
+        delete saved[attr];
+      }
+    });
+  }
+
+  let translating = false;
+  function translateDom(root = document.body) {
+    if (!root || translating) return;
+    if (state.lang === 'en' && !document.documentElement.dataset.translated) return;
+    translating = true;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+        acceptNode(n) {
+          if (n.nodeType === 1) {
+            const tag = n.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || n.isContentEditable) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      if (root.nodeType === 1) translateAttrs(root);
+      let n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeType === 3) translateNode(n);
+        else translateAttrs(n);
+      }
+      if (state.lang === 'en') delete document.documentElement.dataset.translated;
+      else document.documentElement.dataset.translated = state.lang;
+    } finally {
+      translating = false;
+    }
+  }
+
+  let translateQueued = false;
+  function queueTranslate() {
+    if (translateQueued) return;
+    translateQueued = true;
+    // Microtask: runs after the current render finishes but before paint, so
+    // English text never flashes on screen (and works in background tabs).
+    queueMicrotask(() => {
+      translateQueued = false;
+      translateDom();
+    });
+  }
+
   // ── Shell Chrome Rendering ────────────────────────────────────────────────
   function applyScaleAndLang() {
     document.documentElement.lang = state.lang;
@@ -227,15 +321,16 @@
     const collegeEl = document.getElementById('utility-college');
     const authEl = document.getElementById('utility-authority');
 
-    if (brandTitle) brandTitle.textContent = d.settings?.shortName || 'Tgmsshankarapatnam';
+    if (brandTitle) brandTitle.textContent = state.lang === 'en' ? (d.settings?.shortName || 'Shankarapatnam') : t('schoolShort');
     if (brandSub) {
       brandSub.textContent = state.lang === 'te'
         ? (d.settings?.teluguTitle || t('schoolFull'))
-        : (d.settings?.schoolTitle || t('schoolFull'));
+        : state.lang === 'hi' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull'));
     }
     if (udiseEl) udiseEl.textContent = 'UDISE+ ' + (d.udiseCode || '36131201320');
-    if (collegeEl) collegeEl.textContent = 'Code ' + (d.collegeCode || '35021');
+    if (collegeEl) collegeEl.textContent = (state.lang === 'te' ? 'కోడ్ ' : state.lang === 'hi' ? 'कोड ' : 'Code ') + (d.collegeCode || '35021');
     if (authEl) authEl.textContent = t('authority');
+    queueTranslate();
   }
 
   function renderNav() {
@@ -440,7 +535,7 @@
         </div>
         <div class="footer-bottom">
           <div>
-            <span>&copy; ${esc(new Date().getFullYear())} Tgmsshankarapatnam · Telangana Model School &amp; Junior College, Shankarapatnam</span>
+            <span>&copy; ${esc(new Date().getFullYear())} TGMS Shankarapatnam · Telangana Model School &amp; Junior College, Shankarapatnam</span>
           </div>
           <div class="developer-credit">
             <span style="font-size:0.74rem;display:block;">Designed &amp; developed by</span>
@@ -512,7 +607,7 @@
             ${photos.length > 1 ? `<button type="button" class="lightbox-nav prev" aria-label="Previous">${icon('chevronLeft')}</button><button type="button" class="lightbox-nav next" aria-label="Next">${icon('chevronRight')}</button>` : ''}
           </div>
           <div class="lightbox-footer">
-            <h3 style="margin:0;color:var(--primary-deep);">${esc(p.title || 'Tgmsshankarapatnam')}</h3>
+            <h3 style="margin:0;color:var(--primary-deep);">${esc(p.title || 'Shankarapatnam')}</h3>
             ${p.te && p.te !== p.title ? `<p style="margin:4px 0 0;color:var(--ink-muted);font-size:0.88rem;">${esc(p.te)}</p>` : ''}
           </div>
         </div>
@@ -556,22 +651,25 @@
     clearInterval(state.sliderTimer);
     const d = state.data || DEFAULT_DATA;
     const cleanPhotos = getCleanGallery();
-    const heroSlides = cleanPhotos.length ? cleanPhotos : [
-      { src: d.campusPhotoUrl || 'images/og-share.jpg', title: 'Tgmsshankarapatnam Campus' }
-    ];
+    // The campus photo set in the admin panel is the hero image and stays put.
+    // Gallery photos only fill the hero (as a slideshow) when no campus photo
+    // is set; they are always shown in the "Photo Highlights" section below.
+    const heroSlides = safeUrl(d.campusPhotoUrl, true)
+      ? [{ src: d.campusPhotoUrl, title: 'Telangana Model School & Junior College, Shankarapatnam' }]
+      : cleanPhotos.filter(p => p?.src);
+    if (state.sliderIndex >= heroSlides.length) state.sliderIndex = 0;
 
     // 1. Asymmetric Split Hero
     const hero = el('section', 'hero-split');
     const left = el('div');
     left.innerHTML = `
-      <span class="eyebrow-pill"><span class="eyebrow-dot"></span><span>${esc(t('heroEyebrow'))}</span></span>
-      <h1 class="hero-title">${esc(d.settings?.welcomeTitle || t('schoolShort'))}</h1>
-      <p class="hero-subtitle-school">${esc(state.lang === 'te' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull')))}</p>
+      <span class="hero-kicker">${esc(t('heroEyebrow'))}</span>
+      <h1 class="hero-title">${esc(state.lang === 'en' ? (d.settings?.welcomeTitle || t('schoolShort')) : t('schoolShort'))}</h1>
+      <p class="hero-subtitle-school">${esc(state.lang !== 'en' ? t('schoolFull') : (d.settings?.schoolTitle || t('schoolFull')))}</p>
       <p class="hero-lead">${esc(state.lang === 'en' && d.settings?.welcomeDescription ? d.settings.welcomeDescription : t('heroLead'))}</p>
       <div class="cta-row">
         <a href="#admissions" class="btn btn-primary"><span>${esc(t('applyNow'))}</span>${icon('arrowUpRight')}</a>
         <a href="#academics" class="btn btn-secondary"><span>${esc(t('exploreAcademics'))}</span></a>
-        <a href="#faculty" class="btn btn-ghost"><span>${esc(t('meetFaculty'))}</span>${icon('arrowRight')}</a>
       </div>
       <div class="hero-metrics-strip">
         <div class="hero-metric"><strong>VI – XII</strong><span>High School &amp; Inter</span></div>
@@ -582,43 +680,78 @@
     `;
 
     const right = el('div', 'hero-visual-frame');
-    const activeSlide = heroSlides[state.sliderIndex % heroSlides.length];
-    right.innerHTML = `
-      <div class="hero-slider-viewport">
-        <img class="hero-slider-img" id="hero-slide-img" src="${esc(activeSlide.src)}" alt="${esc(activeSlide.title || 'Tgmsshankarapatnam campus')}">
-        <div class="hero-slider-overlay">
-          <div class="hero-slider-caption" id="hero-slide-cap">${esc(activeSlide.title || 'Tgmsshankarapatnam Campus')}</div>
-          <div class="hero-slider-controls">
-            <button type="button" class="slider-arrow" id="hero-prev" aria-label="Previous slide">${icon('chevronLeft')}</button>
-            <button type="button" class="slider-arrow" id="hero-next" aria-label="Next slide">${icon('chevronRight')}</button>
+    if (heroSlides.length) {
+      const activeSlide = heroSlides[state.sliderIndex % heroSlides.length];
+      right.innerHTML = `
+        <div class="hero-slider-viewport">
+          <img class="hero-slider-img" id="hero-slide-img" src="${esc(activeSlide.src)}" alt="${esc(activeSlide.title || 'TGMS Shankarapatnam campus')}">
+          <div class="hero-slider-overlay">
+            <div class="hero-slider-caption" id="hero-slide-cap">${esc(activeSlide.title || 'Shankarapatnam Campus')}</div>
+            ${heroSlides.length > 1 ? `
+              <div class="hero-slider-controls">
+                <button type="button" class="slider-arrow" id="hero-prev" aria-label="Previous slide">${icon('chevronLeft')}</button>
+                <button type="button" class="slider-arrow" id="hero-next" aria-label="Next slide">${icon('chevronRight')}</button>
+              </div>
+            ` : ''}
           </div>
         </div>
-      </div>
-      <div class="hero-frame-footer">
-        <span>${esc(t('location'))}</span>
-        <span class="hero-frame-tag">AY ${esc(d.strength?.year || '2026–27')}</span>
-      </div>
-    `;
+        <div class="hero-frame-footer">
+          <span>${esc(t('location'))}</span>
+          <span class="hero-frame-tag">AY ${esc(d.strength?.year || '2026–27')}</span>
+        </div>
+      `;
+    } else if (state.loading) {
+      // Still fetching school data: hold an empty frame instead of showing a
+      // placeholder that would be swapped for the real photo a moment later.
+      right.innerHTML = `
+        <div class="hero-slider-viewport" aria-busy="true"></div>
+        <div class="hero-frame-footer">
+          <span>${esc(t('location'))}</span>
+          <span class="hero-frame-tag">AY ${esc(d.strength?.year || '2026–27')}</span>
+        </div>
+      `;
+    } else {
+      right.innerHTML = `
+        <div class="hero-slider-viewport">
+          <div class="hero-campus-crest">
+            <img src="/images/telangana-emblem-trimmed.svg" alt="Government of Telangana Emblem">
+            <h2>Telangana Model School &amp; Junior College</h2>
+            <p>${esc(d.address || t('location'))}</p>
+            <div class="hero-campus-crest-meta">
+              <span>UDISE+ ${esc(d.udiseCode || '36131201320')}</span>
+              <span>·</span>
+              <span>Code ${esc(d.collegeCode || '35021')}</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-frame-footer">
+          <span>${esc(t('location'))}</span>
+          <span class="hero-frame-tag">AY ${esc(d.strength?.year || '2026–27')}</span>
+        </div>
+      `;
+    }
     hero.append(left, right);
     main.append(hero);
 
-    const stepSlide = delta => {
-      state.sliderIndex = (state.sliderIndex + delta + heroSlides.length) % heroSlides.length;
-      const img = document.getElementById('hero-slide-img');
-      const cap = document.getElementById('hero-slide-cap');
-      const next = heroSlides[state.sliderIndex];
-      if (img && cap && next) {
-        img.src = next.src;
-        img.alt = next.title || 'Campus view';
-        cap.textContent = next.title || '';
+    if (heroSlides.length > 1) {
+      const stepSlide = delta => {
+        state.sliderIndex = (state.sliderIndex + delta + heroSlides.length) % heroSlides.length;
+        const img = document.getElementById('hero-slide-img');
+        const cap = document.getElementById('hero-slide-cap');
+        const next = heroSlides[state.sliderIndex];
+        if (img && cap && next) {
+          img.src = next.src;
+          img.alt = next.title || 'Campus view';
+          cap.textContent = next.title || '';
+        }
+      };
+      right.querySelector('#hero-prev').onclick = () => stepSlide(-1);
+      right.querySelector('#hero-next').onclick = () => stepSlide(1);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        state.sliderTimer = setInterval(() => {
+          if (!document.hidden && getRoute() === 'home') stepSlide(1);
+        }, 4200);
       }
-    };
-    right.querySelector('#hero-prev').onclick = () => stepSlide(-1);
-    right.querySelector('#hero-next').onclick = () => stepSlide(1);
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && heroSlides.length > 1) {
-      state.sliderTimer = setInterval(() => {
-        if (!document.hidden && getRoute() === 'home') stepSlide(1);
-      }, 4200);
     }
 
     // 2. Bento Row 1 (7/5 Split): Principal's Desk & Leadership Note + Campus Bell & Upcoming Events
@@ -630,7 +763,7 @@
     const princPhoto = d.principalPhoto || (d.staffPhotos && d.staffPhotos[princ.name]) || 'images/default-avatar.svg';
     const pmPanel = el('article', 'surface-panel');
     pmPanel.innerHTML = `
-      <span class="section-eyebrow">LEADERSHIP DESK</span>
+      <span class="section-eyebrow">Leadership desk</span>
       <h2 class="section-title" style="margin-bottom:20px;">${esc(state.lang === 'te' ? (pm.teluguTitle || 'ప్రిన్సిపాల్ సందేశం') : (pm.title || 'Principal’s Message'))}</h2>
       <div class="principal-layout">
         <div class="principal-portrait-box">
@@ -660,8 +793,8 @@
     const opsPanel = el('aside', 'surface-panel sand-tinted');
     const upcomingEvents = (state.calendarEvents || []).slice(0, 4);
     opsPanel.innerHTML = `
-      <span class="section-eyebrow">DAILY SCHEDULE &amp; CALENDAR</span>
-      <h2 class="section-title" style="margin-bottom:14px;">Campus Snapshot</h2>
+      <span class="section-eyebrow">Daily schedule &amp; calendar</span>
+      <h2 class="section-title" style="margin-bottom:16px;">Campus Snapshot</h2>
       <div class="divide-list" style="margin-bottom:18px;">
         <div class="divide-list-item">
           <span>${icon('clock')} School Timings</span>
@@ -699,7 +832,7 @@
       seatsSec.innerHTML = `
         <div class="section-header-row">
           <div>
-            <span class="section-eyebrow">ADMISSIONS CAPACITY</span>
+            <span class="section-eyebrow">Admissions capacity</span>
             <h2 class="section-title">Admission Seat Availability</h2>
           </div>
           <a href="#admissions" class="btn btn-primary">Submit Admission Inquiry</a>
@@ -733,8 +866,8 @@
       { title: 'Board Exam Results', desc: 'SSC & Intermediate pass track record and milestones.', url: '#results' }
     ];
     platformsPanel.innerHTML = `
-      <span class="section-eyebrow" style="color:var(--accent);">DIGITAL LEARNING HUB</span>
-      <h2 class="section-title" style="color:#fff;margin-bottom:14px;">Student Learning Platforms</h2>
+      <span class="section-eyebrow" style="color:var(--accent);">Digital learning hub</span>
+      <h2 class="section-title" style="color:#fff;margin-bottom:16px;">Student Learning Platforms</h2>
       <div class="divide-list">
         ${[...basePlatforms, ...customLinks.map(c => ({ title: c.title, desc: c.text || '', url: c.links?.[0]?.url || '#portal' }))].map(p => `
           <div class="divide-list-item" style="border-color:rgba(255,255,255,0.14);">
@@ -752,12 +885,12 @@
     galleryPanel.innerHTML = `
       <div class="section-header-row">
         <div>
-          <span class="section-eyebrow">CAMPUS LIFE</span>
+          <span class="section-eyebrow">Campus life</span>
           <h2 class="section-title">Photo Highlights</h2>
         </div>
-        <a href="#gallery" class="btn btn-secondary" style="padding:8px 16px;font-size:0.84rem;">View Full Gallery</a>
+        <a href="#gallery" class="btn btn-secondary">View Full Gallery</a>
       </div>
-      <div class="gallery-grid" id="home-gallery-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));"></div>
+      <div class="gallery-grid" id="home-gallery-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));"></div>
     `;
     const hgGrid = galleryPanel.querySelector('#home-gallery-grid');
     if (cleanPhotos.length) {
@@ -773,9 +906,9 @@
     if (ytId) {
       const ytSec = el('section', 'section-block surface-panel');
       ytSec.innerHTML = `
-        <span class="section-eyebrow">CAMPUS VIDEO</span>
+        <span class="section-eyebrow">Campus video</span>
         <h2 class="section-title" style="margin-bottom:16px;">School Documentary &amp; Highlights</h2>
-        <iframe title="Tgmsshankarapatnam video" src="https://www.youtube-nocookie.com/embed/${esc(ytId)}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:16px;" allowfullscreen></iframe>
+        <iframe title="Tgmsshankarapatnam video" src="https://www.youtube-nocookie.com/embed/${esc(ytId)}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;" allowfullscreen></iframe>
       `;
       main.append(ytSec);
     }
@@ -785,13 +918,13 @@
     const groups = state.data?.strength?.groups || [];
     let total = 0;
     groups.forEach(g => (g.rows || []).forEach(r => { total += (Number(r[1]) || 0) + (Number(r[2]) || 0); }));
-    return total || 694;
+    return total;
   }
 
   // ── Subpage Wrapper ───────────────────────────────────────────────────────
   function createPageShell(crumb, title, subtitle) {
     const shell = el('section', 'page-shell');
-    shell.append(el('div', 'breadcrumb-bar', `TGMSSHANKARAPATNAM / ${crumb.toUpperCase()}`));
+    shell.append(el('div', 'breadcrumb-bar', `Shankarapatnam / ${crumb}`));
     const head = el('div', 'page-header');
     head.append(el('h2', '', title));
     if (subtitle) head.append(el('p', '', subtitle));
@@ -871,14 +1004,14 @@
     shell.innerHTML += `
       <div class="bento-2col">
         <article class="surface-panel">
-          <span class="section-eyebrow">SECONDARY · CLASSES VI – X</span>
-          <h3 style="margin:0 0 10px;color:var(--primary-deep);">High School Section</h3>
+          <span class="section-eyebrow">Secondary · Classes VI – X</span>
+          <h3 style="margin:0 0 12px;color:var(--primary-deep);">High School Section</h3>
           <p style="color:var(--ink-muted);">SCERT Telangana curriculum taught in English medium with Continuous Comprehensive Evaluation (CCE), evening study hours, and dedicated SSC Board preparation.</p>
           <p style="font-family:var(--font-mono);font-size:0.82rem;color:var(--secondary);">Mathematics · Physical Science · Biological Science · Social Studies · English · Telugu · Hindi</p>
         </article>
         <article class="surface-panel">
-          <span class="section-eyebrow">HIGHER SECONDARY · BIE TG</span>
-          <h3 style="margin:0 0 10px;color:var(--primary-deep);">Junior College (Intermediate I &amp; II)</h3>
+          <span class="section-eyebrow">Higher Secondary · BIE TG</span>
+          <h3 style="margin:0 0 12px;color:var(--primary-deep);">Junior College (Intermediate I &amp; II)</h3>
           <div class="divide-list">
             <div class="divide-list-item"><strong>MPC</strong><span>Mathematics, Physics, Chemistry · JEE / EAPCET</span></div>
             <div class="divide-list-item"><strong>BiPC</strong><span>Botany, Zoology, Physics, Chemistry · NEET / Agri</span></div>
@@ -886,13 +1019,13 @@
           </div>
         </article>
         <article class="surface-panel sand-tinted">
-          <span class="section-eyebrow">VOCATIONAL · NSQF</span>
-          <h3 style="margin:0 0 10px;color:var(--primary-deep);">Skill &amp; Career Certification</h3>
+          <span class="section-eyebrow">Vocational · NSQF</span>
+          <h3 style="margin:0 0 12px;color:var(--primary-deep);">Skill &amp; Career Certification</h3>
           <p style="color:var(--ink-muted);">Industry-aligned practical tracks in <strong>Media &amp; Entertainment</strong> (DTP, digital media, design) and <strong>Healthcare</strong> (patient care, first response, vitals monitoring).</p>
         </article>
         <article class="surface-panel">
-          <span class="section-eyebrow">INFRASTRUCTURE</span>
-          <h3 style="margin:0 0 10px;color:var(--primary-deep);">Laboratories, Library &amp; Sports</h3>
+          <span class="section-eyebrow">Infrastructure</span>
+          <h3 style="margin:0 0 12px;color:var(--primary-deep);">Laboratories, Library &amp; Sports</h3>
           <p style="color:var(--ink-muted);">Dedicated Physics, Chemistry, Botany, Zoology &amp; Computer labs, 2,000+ volume library, and daily morning yoga &amp; athletics.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
             <a href="#results" class="btn btn-secondary" style="padding:8px 14px;font-size:0.82rem;">Board Exam Results</a>
@@ -969,7 +1102,7 @@
     const toolbar = el('div', 'filter-toolbar');
     const search = el('input', 'search-field');
     search.type = 'search';
-    search.placeholder = 'Search by name, designation, or subject...';
+    search.placeholder = 'Search faculty';
     const pills = el('div', 'filter-pills');
     let activeCat = 'all';
 
@@ -1497,7 +1630,7 @@
     shell.innerHTML += `
       <div class="bento-7-5" style="margin-bottom:28px;">
         <div class="surface-panel sand-tinted">
-          <span class="section-eyebrow">3-STEP ADMISSION PROCESS</span>
+          <span class="section-eyebrow">Admission steps</span>
           <div class="divide-list">
             <div class="divide-list-item"><strong>01 · TGMSCET Notification</strong><span>Verify entrance exam dates &amp; eligibility on CGG Portal.</span></div>
             <div class="divide-list-item"><strong>02 · Merit &amp; Reservation</strong><span>Seat allotment follows Govt. of Telangana reservation norms.</span></div>
@@ -1505,7 +1638,7 @@
           </div>
         </div>
         <div class="surface-panel slate-panel">
-          <span class="section-eyebrow" style="color:var(--accent);">OFFICIAL PORTAL</span>
+          <span class="section-eyebrow" style="color:var(--accent);">Official portal</span>
           <h3 style="margin:0 0 8px;color:#fff;">CGG Online Application</h3>
           <p style="font-size:0.88rem;color:rgba(255,255,255,0.82);margin:0 0 16px;">Hall tickets, entrance test results, and official seat allotment are hosted exclusively on the Government CGG portal.</p>
           <a href="https://telanganams.cgg.gov.in/TGMSWEB20/#/" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Open CGG Admission Portal ${icon('arrowUpRight')}</a>
@@ -1641,28 +1774,28 @@
     const d = state.data || DEFAULT_DATA;
     const princ = d.principal || DEFAULT_DATA.principal;
     if (route === 'contact') {
-      const shell = createPageShell('Contact', t('contactUs'), 'Reach the Tgmsshankarapatnam school office, view location coordinates, or share feedback.');
+      const shell = createPageShell('Contact', t('contactUs'), 'Reach the Shankarapatnam school office, view location coordinates, or share feedback.');
       const lat = Number(d.coordinates?.lat) || 18.3016;
       const lng = Number(d.coordinates?.lng) || 79.3385;
       shell.innerHTML += `
         <div class="bento-2col" style="margin-bottom:24px;">
           <div class="surface-panel">
-            <span class="section-eyebrow">CAMPUS OFFICE</span>
+            <span class="section-eyebrow">Campus office</span>
             <h3 style="margin:0 0 8px;color:var(--primary-deep);">${esc(d.settings?.schoolTitle || t('schoolFull'))}</h3>
-            <p style="color:var(--ink-muted);margin:0 0 14px;">${esc(d.address || t('location'))}</p>
+            <p style="color:var(--ink-muted);margin:0 0 16px;">${esc(d.address || t('location'))}</p>
             <div class="divide-list">
               <div class="divide-list-item"><span>Principal</span><strong>${esc(princ.name)} (${esc(princ.designation || 'Principal FAC')})</strong></div>
               ${princ.phone ? `<div class="divide-list-item"><span>Phone</span><a href="tel:+91${esc(String(princ.phone).replace(/[^0-9]/g, ''))}">${esc(princ.phone)}</a></div>` : ''}
               <div class="divide-list-item"><span>Email</span><a href="mailto:${esc(princ.email)}">${esc(princ.email)}</a></div>
             </div>
-            <div class="cta-row" style="margin-top:18px;margin-bottom:0;">
+            <div class="cta-row" style="margin-top:16px;margin-bottom:0;">
               <a href="${safeUrl(d.mapUrl) || 'https://www.google.com/maps/search/?api=1&amp;query=Telangana+Model+School+Shankarapatnam'}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Google Maps</a>
               <a href="#feedback" class="btn btn-secondary">Share Community Feedback</a>
             </div>
           </div>
           <div class="surface-panel">
-            <span class="section-eyebrow">LOCATION MAP</span>
-            <iframe class="map-frame" title="Tgmsshankarapatnam Map" src="https://maps.google.com/maps?q=${esc(lat)},${esc(lng)}&hl=en&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            <span class="section-eyebrow">Location map</span>
+            <iframe class="map-frame" title="Shankarapatnam Campus Map" src="https://maps.google.com/maps?q=${esc(lat)},${esc(lng)}&hl=en&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           </div>
         </div>
       `;
@@ -1682,7 +1815,7 @@
       <input type="text" id="fb-hp" class="ss-hp" tabindex="-1" aria-hidden="true">
       <label style="display:flex;align-items:flex-start;gap:10px;font-size:0.86rem;cursor:pointer;">
         <input type="checkbox" id="fb-consent" required style="margin-top:4px;">
-        <span>I consent to private school feedback processing by authorized Tgmsshankarapatnam administrators.</span>
+        <span>I consent to private school feedback processing by authorized TGMS Shankarapatnam administrators.</span>
       </label>
       <div><button type="submit" class="btn btn-primary" id="fb-submit">Send Feedback</button></div>
       <p class="form-status" id="fb-status" role="status"></p>
@@ -1731,14 +1864,14 @@
     shell.innerHTML += `
       <div class="bento-2col">
         <div class="surface-panel slate-panel">
-          <span class="section-eyebrow" style="color:var(--accent);">ADMIN PORTAL</span>
-          <h3 style="margin:0 0 10px;color:#fff;">Dedicated Management Console</h3>
-          <p style="color:rgba(255,255,255,0.82);margin:0 0 20px;">Launch the full-screen Tgmsshankarapatnam administrative dashboard with image cropper, CSV faculty importer, and live sync.</p>
+          <span class="section-eyebrow" style="color:var(--accent);">Admin portal</span>
+          <h3 style="margin:0 0 12px;color:#fff;">Dedicated Management Console</h3>
+          <p style="color:rgba(255,255,255,0.82);margin:0 0 20px;">Launch the full-screen TGMS Shankarapatnam administrative dashboard with image cropper, CSV faculty importer, and live sync.</p>
           <a href="/admin" class="btn btn-accent">${icon('lock')} Launch Admin Portal</a>
         </div>
         <form class="surface-panel form-stack" id="quick-admin-login">
-          <h3 style="margin:0;color:var(--primary-deep);">Quick Administrator Sign In</h3>
-          <div class="form-field"><label for="qa-email">Admin Email</label><input id="qa-email" type="email" required value="${esc(state.data.principal?.email || 'tgmsshankarapatnam.knr@gmail.com')}"></div>
+          <h3 style="margin:0;color:var(--primary-deep);">Administrator Sign In</h3>
+          <div class="form-field"><label for="qa-email">Admin Email</label><input id="qa-email" type="email" required value="${esc(state.data.principal?.email || 'tgmsshankarapatnam@gmail.com')}"></div>
           <div class="form-field"><label for="qa-pass">Password</label><input id="qa-pass" type="password" required></div>
           <div><button type="submit" class="btn btn-primary" id="qa-btn">Sign In &amp; Open Console</button></div>
           <p class="form-status" id="qa-status" role="status"></p>
@@ -1844,8 +1977,12 @@
 
   async function hydrate() {
     try {
-      const cached = localStorage.getItem('tgms_school_data_live');
-      if (cached) mergeProfile(JSON.parse(cached));
+      const rawCached = localStorage.getItem('tgms_school_data_live');
+      if (rawCached && /36131100206|Bandari Sampath|waefwe|avengers-doomsday|Tgmsshankarapatnam/i.test(rawCached)) {
+        localStorage.removeItem('tgms_school_data_live');
+      } else if (rawCached) {
+        mergeProfile(JSON.parse(rawCached));
+      }
     } catch {}
 
     const [defaults, content, books, calendar] = await Promise.allSettled([
@@ -1857,7 +1994,7 @@
 
     if (defaults.status === 'fulfilled' && defaults.value) mergeProfile(defaults.value);
     if (content.status === 'fulfilled' && content.value?.values) {
-      let raw = content.value.values[PROFILE_KEY] || content.value.values[LEGACY_PROFILE_KEY];
+      let raw = content.value.values[PROFILE_KEY];
       if (typeof raw === 'string') {
         try { raw = JSON.parse(raw); } catch {}
       }
@@ -1962,6 +2099,12 @@
         } catch {}
       }
     });
+
+    // Re-apply Telugu / Hindi phrases to anything rendered later (async lists,
+    // filters, live-sync refreshes).
+    new MutationObserver(() => {
+      if (state.lang !== 'en') queueTranslate();
+    }).observe(document.body, { childList: true, subtree: true });
 
     renderRoute();
     hydrate();

@@ -57,7 +57,7 @@ window.AdminModules.notices = {
         <tr>\
           <td>\
             <button class="badge ' + (n.is_active ? 'badge-success' : 'badge-danger') + '" style="cursor:pointer;border:none;" onclick="window.AdminModules.notices.toggleStatus(\'' + n.id + '\', ' + n.is_active + ')">\
-              ' + (n.is_active ? '● Active' : '○ Inactive') + '\
+              ' + (n.is_active ? 'Active' : 'Inactive') + '\
             </button>\
           </td>\
           <td style="font-weight:600;max-width:320px;word-break:break-word;">' + escapeHtml(n.title || '') + '</td>\

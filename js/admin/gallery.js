@@ -163,7 +163,7 @@ window.AdminModules.gallery = {
               \
               <div id="gallery-preview-box" class="upload-preview-container" style="' + (currentImageUrl ? '' : 'display:none;') + '">\
                 <img id="gallery-preview-img" src="' + currentImageUrl + '" class="upload-preview-img" />\
-                <button type="button" id="remove-gallery-img" class="upload-preview-remove">✕ Change Photo</button>\
+                <button type="button" id="remove-gallery-img" class="upload-preview-remove">Change Photo</button>\
               </div>\
               \
               <div id="upload-status" style="margin-top:8px;font-size:0.82rem;font-weight:600;color:var(--primary-hover);display:none;"></div>\

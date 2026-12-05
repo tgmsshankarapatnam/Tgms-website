@@ -6,7 +6,7 @@ window.AdminModules.dashboard = {
     view.innerHTML = '\
       <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">\
         <div>\
-          <h1>Tgmsshankarapatnam Administration</h1>\
+          <h1>Shankarapatnam School Administration</h1>\
           <p>Central management console for academics, faculty, flash notices, gallery, admissions, and school profile.</p>\
         </div>\
         <button type="button" class="btn btn-secondary-dash" id="dash-quick-sync">Sync Live Website</button>\
@@ -68,7 +68,7 @@ window.AdminModules.dashboard = {
     var stats = await window.AdminAPI.get('/api/admin/stats');
     if (stats) {
       document.getElementById('stats-grid').innerHTML =
-        '<div class="stat-card" style="cursor:pointer;" onclick="window.AdminApp.navigate(\'strength\')"><div class="stat-number">' + (stats.total_students || 694) + '</div><div class="stat-label">Total Students Enrolled</div></div>' +
+        '<div class="stat-card" style="cursor:pointer;" onclick="window.AdminApp.navigate(\'strength\')"><div class="stat-number">' + (stats.total_students ?? 0) + '</div><div class="stat-label">Total Students Enrolled</div></div>' +
         '<div class="stat-card" style="cursor:pointer;" onclick="window.AdminApp.navigate(\'notices\')"><div class="stat-number">' + (stats.active_notices || 0) + '</div><div class="stat-label">Active Notices</div></div>' +
         '<div class="stat-card" style="cursor:pointer;" onclick="window.AdminApp.navigate(\'faculty\')"><div class="stat-number">' + (stats.total_faculty || 0) + '</div><div class="stat-label">Active Faculty Members</div></div>' +
         '<div class="stat-card" style="cursor:pointer;" onclick="window.AdminApp.navigate(\'gallery\')"><div class="stat-number">' + (stats.total_gallery || 0) + '</div><div class="stat-label">Gallery Photographs</div></div>' +

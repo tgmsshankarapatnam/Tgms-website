@@ -88,12 +88,12 @@
                 <span>Rotate & Framing Controls</span>\
               </div>\
               <div class="cropper-action-btns">\
-                <button type="button" class="cropper-tool-btn" id="crop-rotate-left" title="Rotate 90 degrees counter-clockwise">⟲ Rotate -90°</button>\
-                <button type="button" class="cropper-tool-btn" id="crop-rotate-right" title="Rotate 90 degrees clockwise">⟳ Rotate +90°</button>\
-                <button type="button" class="cropper-tool-btn" id="crop-flip-h" title="Flip horizontally">⇄ Flip H</button>\
-                <button type="button" class="cropper-tool-btn" id="crop-zoom-in" title="Zoom in">🔍+ Zoom In</button>\
-                <button type="button" class="cropper-tool-btn" id="crop-zoom-out" title="Zoom out">🔍− Zoom Out</button>\
-                <button type="button" class="cropper-tool-btn" id="crop-reset" title="Reset all adjustments">↺ Reset</button>\
+                <button type="button" class="cropper-tool-btn" id="crop-rotate-left" title="Rotate 90 degrees counter-clockwise">Rotate -90 deg</button>\
+                <button type="button" class="cropper-tool-btn" id="crop-rotate-right" title="Rotate 90 degrees clockwise">Rotate +90 deg</button>\
+                <button type="button" class="cropper-tool-btn" id="crop-flip-h" title="Flip horizontally">Flip H</button>\
+                <button type="button" class="cropper-tool-btn" id="crop-zoom-in" title="Zoom in">Zoom In</button>\
+                <button type="button" class="cropper-tool-btn" id="crop-zoom-out" title="Zoom out">Zoom Out</button>\
+                <button type="button" class="cropper-tool-btn" id="crop-reset" title="Reset all adjustments">Reset</button>\
               </div>\
             </div>\
           </div>\
@@ -103,7 +103,7 @@
             <div class="cropper-footer-actions">\
               <button type="button" class="cropper-btn-cancel" id="cropper-cancel-btn">Cancel</button>\
               <button type="button" class="cropper-btn-skip" id="cropper-skip-btn" title="Upload without cropping">Skip (Use Original)</button>\
-              <button type="button" class="cropper-btn-apply" id="cropper-apply-btn">✓ Crop & Done</button>\
+              <button type="button" class="cropper-btn-apply" id="cropper-apply-btn">Crop &amp; Done</button>\
             </div>\
           </div>\
         </div>';

@@ -239,7 +239,7 @@ window.AdminModules.faculty = {
               \
               <div id="faculty-preview-box" class="upload-preview-container" style="background:#f8fafc;' + (currentPhotoUrl ? '' : 'display:none;') + '">\
                 <img id="faculty-preview-img" src="' + currentPhotoUrl + '" class="upload-preview-img" style="max-height:180px;object-fit:cover;border-radius:50%;width:140px;height:140px;margin:16px 0;border:3px solid var(--primary);" />\
-                <button type="button" id="remove-faculty-img" class="upload-preview-remove">✕ Change Photo</button>\
+                <button type="button" id="remove-faculty-img" class="upload-preview-remove">Change Photo</button>\
               </div>\
               \
               <div id="faculty-upload-status" style="margin-top:8px;font-size:0.82rem;font-weight:600;color:var(--primary-hover);display:none;"></div>\

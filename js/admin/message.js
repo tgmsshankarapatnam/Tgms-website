@@ -68,7 +68,7 @@ window.AdminModules.message = {
             <div class="form-row">\
               <div class="form-group-dash">\
                 <label for="pm-imp-title">Highlight Heading</label>\
-                <input type="text" id="pm-imp-title" value="' + (msg.importantTitle || 'Principal Desk · Tgmsshankarapatnam').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Principal Important Message" />\
+                <input type="text" id="pm-imp-title" value="' + (msg.importantTitle || 'Principal Desk · Shankarapatnam').replace(/[&<>"']/g, escapeHtmlChar) + '" placeholder="e.g. Principal Important Message" />\
               </div>\
             </div>\
             <div class="form-group-dash">\
@@ -90,7 +90,7 @@ window.AdminModules.message = {
                 </div>\
                 <div id="pm-preview-box" class="upload-preview-container" style="' + (currentImg ? '' : 'display:none;') + '">\
                   <img id="pm-preview-img" src="' + currentImg + '" class="upload-preview-img" style="max-height:160px;object-fit:cover;" />\
-                  <button type="button" id="remove-pm-img" class="upload-preview-remove">✕ Remove Photo</button>\
+                  <button type="button" id="remove-pm-img" class="upload-preview-remove">Remove Photo</button>\
                 </div>\
                 <input type="hidden" id="pm-image-url" value="' + currentImg.replace(/[&<>"']/g, escapeHtmlChar) + '" />\
               </div>\
