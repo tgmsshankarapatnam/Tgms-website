@@ -33,7 +33,7 @@
 
 .cropper-modal-header {
   padding: 14px 20px;
-  background: #243546;
+  background: #4A1F2C;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -140,10 +140,10 @@
 }
 
 .cropper-pill-btn.active {
-  background: #354B60;
-  border-color: #354B60;
+  background: #642D3D;
+  border-color: #642D3D;
   color: #ffffff;
-  box-shadow: 0 1px 3px rgba(53, 75, 96, 0.3);
+  box-shadow: 0 1px 3px rgba(100, 45, 61, 0.3);
 }
 
 .cropper-action-btns {
@@ -168,9 +168,9 @@
 }
 
 .cropper-tool-btn:hover {
-  background: #F2F0EA;
-  border-color: #354B60;
-  color: #354B60;
+  background: #F5F0E8;
+  border-color: #642D3D;
+  color: #642D3D;
 }
 
 .cropper-modal-footer {
@@ -227,8 +227,8 @@
 }
 
 .cropper-btn-apply {
-  background: #354B60;
-  border: 1.5px solid #354B60;
+  background: #642D3D;
+  border: 1.5px solid #642D3D;
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 700;
@@ -238,11 +238,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 2px 4px rgba(53, 75, 96, 0.25);
+  box-shadow: 0 2px 4px rgba(100, 45, 61, 0.25);
   transition: all 0.15s;
 }
 
 .cropper-btn-apply:hover {
-  background: #243546;
-  border-color: #243546;
+  background: #4A1F2C;
+  border-color: #4A1F2C;
 }

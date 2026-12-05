@@ -3,8 +3,8 @@
   "short_name": "Shankarapatnam",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F2F0EA",
-  "theme_color": "#354B60",
+  "background_color": "#F5F0E8",
+  "theme_color": "#642D3D",
   "icons": [
     {
       "src": "images/telangana-emblem-trimmed.svg",

@@ -1,11 +1,11 @@
 /* ============================================================================
-   Tgmsshankarapatnam — Unslop Slate & Warm Paper Design System
+   Tgmsshankarapatnam — Modern Institutional (Burgundy & Gold) Design System
    Palette:
-     Primary:    #354B60
-     Secondary:  #60788B
-     Accent:     #C5B49A / #8C7756
-     Background: #F5F3EE (Warm paper)
-     Surface:    #FFFFFF
+     Primary:    #642D3D (Burgundy)
+     Secondary:  #873F50 (Wine red)
+     Accent:     #C6A15B (Antique gold)
+     Background: #F5F0E8 (Ivory)
+     Surface:    #FFFFFF (White)
    Passes: Spacing (4px grid), Color, Icons, Copy, Type (400-600), Layout,
            Details (nested radius math), Visuals, Motion (cubic-bezier).
    ============================================================================ */
@@ -13,26 +13,26 @@
 /* Fonts are loaded from <link> tags in index.html (faster than @import). */
 
 :root {
-  --primary: #354B60;
-  --primary-deep: #243546;
-  --primary-hover: #2B3E50;
-  --secondary: #60788B;
-  --accent: #C5B49A;
-  --accent-deep: #8C7756;
-  --accent-soft: rgba(197, 180, 154, 0.2);
+  --primary: #642D3D;
+  --primary-deep: #4A1F2C;
+  --primary-hover: #562534;
+  --secondary: #873F50;
+  --accent: #C6A15B;
+  --accent-deep: #967437;
+  --accent-soft: rgba(198, 161, 91, 0.2);
 
-  --bg: #F5F3EE;
-  --bg-elevated: #ECE9E1;
+  --bg: #F5F0E8;
+  --bg-elevated: #EAE3D7;
   --surface: #FFFFFF;
-  --surface-tint: #FAF8F4;
+  --surface-tint: #FAF7F2;
 
-  --ink: #1C2530;
-  --ink-muted: #505E6E;
-  --ink-subtle: #6B7886;
+  --ink: #26181D;
+  --ink-muted: #5B474E;
+  --ink-subtle: #756168;
 
-  --border: rgba(28, 37, 48, 0.09);
-  --border-strong: rgba(28, 37, 48, 0.16);
-  --border-light: rgba(28, 37, 48, 0.06);
+  --border: rgba(100, 45, 61, 0.11);
+  --border-strong: rgba(100, 45, 61, 0.2);
+  --border-light: rgba(100, 45, 61, 0.07);
 
   --success: #2F6F5E;
   --danger: #B43C3C;
@@ -155,7 +155,7 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(197, 180, 154, 0.28);
+  border: 1px solid rgba(198, 161, 91, 0.34);
   color: var(--accent);
   padding: 2px 8px;
   border-radius: var(--radius-xs);
@@ -505,7 +505,7 @@ textarea:focus-visible {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(28, 37, 48, 0.45);
+  background: rgba(38, 24, 29, 0.48);
   display: flex;
   justify-content: flex-end;
 }
@@ -766,7 +766,7 @@ main#main {
 }
 
 .btn-accent:hover {
-  background: #B8A589;
+  background: #B58F49;
   color: var(--primary-deep);
 }
 
@@ -778,7 +778,7 @@ main#main {
 }
 
 .btn-ghost:hover {
-  background: rgba(53, 75, 96, 0.08);
+  background: rgba(100, 45, 61, 0.08);
 }
 
 /* Integrated metric strip */
@@ -884,7 +884,7 @@ main#main {
   position: absolute;
   inset: auto 0 0 0;
   padding: 16px;
-  background: linear-gradient(180deg, transparent 0%, rgba(28, 37, 48, 0.84) 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(38, 24, 29, 0.84) 100%);
   color: #FFFFFF;
   display: flex;
   align-items: flex-end;
@@ -1202,7 +1202,7 @@ main#main {
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background: rgba(28, 37, 48, 0.82);
+  background: rgba(38, 24, 29, 0.82);
   color: #FFFFFF;
   font-size: 0.75rem;
   font-weight: 500;
@@ -1495,7 +1495,7 @@ main#main {
 .form-field select:focus,
 .form-field textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(53, 75, 96, 0.14);
+  box-shadow: 0 0 0 2px rgba(100, 45, 61, 0.16);
   outline: none;
 }
 
@@ -1578,7 +1578,7 @@ dialog.ag-lightbox, dialog.policy-dialog {
 }
 
 dialog::backdrop {
-  background: rgba(28, 37, 48, 0.68);
+  background: rgba(38, 24, 29, 0.68);
 }
 
 .lightbox-shell {
@@ -1617,7 +1617,7 @@ dialog::backdrop {
   height: 40px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(28, 37, 48, 0.74);
+  background: rgba(38, 24, 29, 0.74);
   color: #FFFFFF;
   cursor: pointer;
   display: grid;
